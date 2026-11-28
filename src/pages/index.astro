@@ -120,7 +120,7 @@ const indiceEquipos = categoriasOrdenadas.flatMap((categoria) =>
 
 // Descubrir las fotografías en una única exploración del catálogo.
 // Conserva todas las fotos 01.webp y sus equipos, sin repetir búsquedas por equipo.
-const productosPortada: { nombre: string; slug: string; foto: string }[] = [];
+const productosPortada: { nombre: string; slug: string; foto: string; fecha: number }[] = [];
 const equipoPorSlug = new Map(indiceEquipos.map((item) => [item.slug, item]));
 if (fs.existsSync(carpetaCamisetas)) {
   const pendientes: { ruta: string; profundidad: number; equipo: (typeof indiceEquipos)[number] | null }[] = [
@@ -159,11 +159,13 @@ if (fs.existsSync(carpetaCamisetas)) {
 // Todas las fotos 01.webp de todas las carpetas, no solo seis.
 const carruselPortada = [...productosPortada];
 
-const tituloPagina = "Elite Jerseys | Catálogo de camisetas de fútbol";
+const categoriaPagina = Astro.props.categoriaPagina as string | undefined;
+const categoriaActual = categoriasOrdenadas.find(c => c.slug === categoriaPagina);
+const tituloPagina = categoriaActual ? `${categoriaActual.nombre} | Elite Jerseys` : "Elite Jerseys | Catálogo de camisetas de fútbol";
 const descripcionPagina =
   "Descubre nuestro catálogo de camisetas de clubes y selecciones. Personaliza tu equipación y solicita tu presupuesto.";
 
-const canonicalUrl = new URL("/", Astro.site).href;
+const canonicalUrl = new URL(categoriaActual ? `/categorias/${categoriaActual.slug}/` : "/", Astro.site).href;
 const imagenSocial = new URL(
   "/logo-social.png",
   Astro.site
@@ -172,14 +174,14 @@ const imagenSocial = new URL(
 const datosEstructurados = {
   "@context": "https://schema.org",
   "@type": "CollectionPage",
-  name: "Elite Jerseys",
+  name: categoriaActual?.nombre ?? "Elite Jerseys",
   description: descripcionPagina,
   url: canonicalUrl,
   primaryImageOfPage: imagenSocial,
   mainEntity: {
     "@type": "ItemList",
-    numberOfItems: totalEquipos,
-    itemListElement: indiceEquipos.map((item, indice) => ({
+    numberOfItems: categoriaActual?.equipos.length ?? totalEquipos,
+    itemListElement: indiceEquipos.filter(item => !categoriaActual || item.categoria === categoriaActual.nombre).map((item, indice) => ({
       "@type": "ListItem",
       position: indice + 1,
       name: item.nombre,
@@ -297,6 +299,19 @@ const datosEstructurados = {
     </header>
 
     <main id="contenido-principal">
+      {categoriaActual ? (
+        <section class="contenedor pagina-categoria">
+          <div class="seccion-cabecera"><div><span class="etiqueta-seccion">CATÁLOGO</span><h1>{categoriaActual.nombre}</h1></div></div>
+          <div class="equipos">
+            {categoriaActual.equipos.map(equipo => (
+              <a class="equipo" href={`/equipos/${crearSlug(equipo)}`}>
+                <div class="escudo"><img src={obtenerEscudo(equipo)} alt="" width="36" height="36" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';" /><span class="escudo-provisional">{equipo.charAt(0)}</span></div>
+                <span class="nombre-equipo">{equipo}</span><span class="flecha-equipo" aria-hidden="true">›</span>
+              </a>
+            ))}
+          </div>
+        </section>
+      ) : (<>
       <section class="hero">
         <div class="contenedor hero-interior">
           <div class="hero-contenido">
@@ -318,8 +333,10 @@ const datosEstructurados = {
       </section>
 
       <div class="contenedor accesos-categorias" aria-label="Categorías del catálogo">
-        {categoriasOrdenadas.map((categoria) => (
-          <div class="acceso-categoria">
+        {categoriasOrdenadas.map((categoria) => {
+          const Tarjeta = categoria.nombre === "Liga Española" ? "a" : "div";
+          return (
+          <Tarjeta class="acceso-categoria" href={categoria.nombre === "Liga Española" ? `/categorias/${categoria.slug}/` : undefined}>
             <img
               src={categoria.slug === "otros" ? "/images/ligas/otros.webp?v=2" : categoria.logo}
               alt=""
@@ -330,8 +347,8 @@ const datosEstructurados = {
               style="object-fit:contain;"
             />
             <strong>{categoria.nombre}</strong>
-          </div>
-        ))}
+          </Tarjeta>
+        ); })}
       </div>
 
       <section id="catalogo" class="catalogo contenedor">
@@ -456,6 +473,7 @@ const datosEstructurados = {
           <p>Prueba con otro nombre o elimina la búsqueda.</p>
         </div>
       </section>
+      </>)}
     </main>
 
     <dialog id="modal-guia-tallas" class="modal-guia-tallas" aria-label="Guía de tallas de Elite Jerseys">
@@ -1128,6 +1146,9 @@ const datosEstructurados = {
 </html>
 
 <style>
+  .pagina-categoria { padding-top: 28px; padding-bottom: 60px; }
+  .pagina-categoria h1 { margin: 8px 0 0; font-size: clamp(30px, 5vw, 44px); }
+
   :global(*) {
     box-sizing: border-box;
   }
