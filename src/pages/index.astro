@@ -334,9 +334,8 @@ const datosEstructurados = {
 
       <div class="contenedor accesos-categorias" aria-label="Categorías del catálogo">
         {categoriasOrdenadas.map((categoria) => {
-          const Tarjeta = categoria.nombre === "Liga Española" ? "a" : "div";
           return (
-          <Tarjeta class="acceso-categoria" href={categoria.nombre === "Liga Española" ? `/categorias/${categoria.slug}/` : undefined}>
+          <a class="acceso-categoria" href={`/categorias/${categoria.slug}/`}>
             <img
               src={categoria.slug === "otros" ? "/images/ligas/otros.webp?v=2" : categoria.logo}
               alt=""
@@ -347,7 +346,7 @@ const datosEstructurados = {
               style="object-fit:contain;"
             />
             <strong>{categoria.nombre}</strong>
-          </Tarjeta>
+          </a>
         ); })}
       </div>
 
@@ -3029,7 +3028,7 @@ const datosEstructurados = {
   .hero-sin-fotos { color:#dfbd68; font-size:44px; font-weight:900; }
   .accesos-categorias { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; margin-top:16px; margin-bottom:12px; }
   .acceso-categoria { min-height:116px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-decoration:none; color:#18271e; border:1px solid #e1e8e3; border-radius:16px; background:white; box-shadow:0 4px 15px #182b1a0b; transition:transform .2s ease, border-color .2s ease; }
-  .acceso-categoria { cursor:default; }
+  .acceso-categoria, a.equipo { cursor:pointer; }
   .acceso-categoria img { width:52px; height:52px; object-fit:contain; }
   .acceso-categoria strong { font-size:13px; }
   .catalogo { padding-top:18px; }

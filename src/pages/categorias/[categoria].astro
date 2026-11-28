@@ -3,7 +3,7 @@ import Inicio from "../index.astro";
 import { categorias } from "../../data/catalogo";
 
 export function getStaticPaths() {
-  return categorias.filter(c => c.nombre === "Liga Española").map(c => ({
+  return categorias.map(c => ({
     params: { categoria: c.slug },
     props: { categoriaPagina: c.slug }
   }));
