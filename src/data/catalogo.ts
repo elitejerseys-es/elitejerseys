@@ -31,7 +31,7 @@ export const categorias = [
     logo: "/images/ligas/serie-a.webp",
     equipos: [
       "AC Milan", "Roma", "Atalanta", "Como", "Fiorentina", "Inter",
-      "Juventus", "Lazio", "Napoli", "Parma", "Sassuolo"
+      "Lazio", "Napoli", "Parma", "Sassuolo"
     ]
   },
   {
@@ -52,7 +52,7 @@ export const categorias = [
     equipos: [
       "Bayer Leverkusen", "Bayern Munich", "Borussia Dortmund",
       "Borussia Mönchengladbach", "Eintracht Frankfurt", "Union Berlin",
-      "RB Leipzig", "Schalke 04", "Werder Bremen", "VfL Wolfsburg"
+      "RB Leipzig", "Schalke 04", "Werder Bremen"
     ]
   },
   {

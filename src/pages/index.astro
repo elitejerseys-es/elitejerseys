@@ -90,7 +90,6 @@ const aliasEquipos: Record<string, string[]> = {
   "borussia-monchengladbach": ["gladbach"],
   "inter": ["inter milan", "internazionale"],
   "ac-milan": ["milan"],
-  "juventus": ["juve"],
   "fc-barcelona": ["barca", "barcelona"],
   "real-madrid": ["madrid"],
   "atletico-de-madrid": ["atleti", "atletico"],
@@ -158,6 +157,12 @@ if (fs.existsSync(carpetaCamisetas)) {
 }
 // Todas las fotos 01.webp de todas las carpetas, no solo seis.
 const carruselPortada = [...productosPortada];
+
+const fotosTarjeta = new Map<string, string>();
+for (const producto of productosPortada) {
+  const esperada = `/camisetas/${encodeURIComponent(producto.slug)}/camisetas-001/01.webp`;
+  if (producto.foto === esperada) fotosTarjeta.set(producto.slug, producto.foto);
+}
 
 const categoriaPagina = Astro.props.categoriaPagina as string | undefined;
 const categoriaActual = categoriasOrdenadas.find(c => c.slug === categoriaPagina);
@@ -302,11 +307,22 @@ const datosEstructurados = {
       {categoriaActual ? (
         <section class="contenedor pagina-categoria">
           <div class="seccion-cabecera"><div><span class="etiqueta-seccion">CATÁLOGO</span><h1>{categoriaActual.nombre}</h1></div></div>
+          <nav class="categorias-pc" aria-label="Cambiar categoría">
+            {categoriasOrdenadas.map(c => (
+              <a href={`/categorias/${c.slug}/`} aria-current={c.slug === categoriaActual.slug ? "page" : undefined}>{c.nombre}</a>
+            ))}
+          </nav>
           <div class="equipos">
             {categoriaActual.equipos.map(equipo => (
               <a class="equipo" href={`/equipos/${crearSlug(equipo)}`}>
-                <div class="escudo"><img src={obtenerEscudo(equipo)} alt="" width="36" height="36" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';" /><span class="escudo-provisional">{equipo.charAt(0)}</span></div>
-                <span class="nombre-equipo">{equipo}</span><span class="flecha-equipo" aria-hidden="true">›</span>
+                {fotosTarjeta.has(crearSlug(equipo)) && (
+                  <picture class="foto-equipo-pc">
+                    <source media="(min-width: 801px)" srcset={fotosTarjeta.get(crearSlug(equipo))} />
+                    <img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="" loading="lazy" decoding="async" />
+                  </picture>
+                )}
+                <div class="identidad-equipo-pc"><div class="escudo"><img src={obtenerEscudo(equipo)} alt="" width="36" height="36" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';" /><span class="escudo-provisional">{equipo.charAt(0)}</span></div>
+                <span class="nombre-equipo">{equipo}</span></div><span class="flecha-equipo" aria-hidden="true">›</span>
               </a>
             ))}
           </div>
@@ -3264,4 +3280,30 @@ const datosEstructurados = {
   .cabecera .nav-ligas > .nav-menu::-webkit-scrollbar { display: none; }
   .cabecera .nav-subcategoria > summary { padding-right: 12px; }
 }
+</style>
+
+<style>
+  .categorias-pc, .foto-equipo-pc { display: none; }
+  @media (min-width: 801px) {
+    .pagina-categoria .categorias-pc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+    .categorias-pc a { padding: 10px 15px; border: 1px solid #dfe5e1; border-radius: 12px; background: white; color: #242b26; text-decoration: none; font-size: 13px; font-weight: 750; }
+    .categorias-pc a[aria-current="page"] { background: #dcece3; color: #146c43; border-color: #b7cdc1; }
+    .pagina-categoria .equipos { grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; padding: 0; border: 0; background: transparent; }
+    .pagina-categoria .equipo { display: grid; grid-template-columns: 26px minmax(0, 1fr) 26px; align-content: start; align-items: center; column-gap: 4px; row-gap: 8px; padding: 10px; }
+    .pagina-categoria .foto-equipo-pc { display: block; grid-column: 1 / -1; height: 145px; overflow: hidden; }
+    .foto-equipo-pc img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .pagina-categoria .equipo .escudo { width: 26px !important; height: 26px !important; min-width: 0; }
+    .pagina-categoria .equipo .escudo img { width: 24px !important; height: 24px !important; max-width: 24px !important; max-height: 24px !important; object-fit: contain; }
+    .pagina-categoria .nombre-equipo { grid-column: 2; min-width: 0; width: 100%; text-align: center; white-space: normal; overflow-wrap: anywhere; overflow: visible; line-height: 1.2; }
+    .pagina-categoria .flecha-equipo { display: none; }
+  }
+
+  .identidad-equipo-pc { display: contents; }
+  @media (min-width: 801px) {
+    .pagina-categoria a.equipo { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+    .pagina-categoria .identidad-equipo-pc { display: grid; grid-template-columns: 24px minmax(0,1fr) 24px; align-items: center; gap: 5px; min-height: 34px; width: 100%; }
+    .pagina-categoria .identidad-equipo-pc .escudo { width: 24px !important; height: 24px !important; margin: 0; }
+    .pagina-categoria .identidad-equipo-pc .escudo img { width: 100% !important; height: 100% !important; object-fit: contain; }
+    .pagina-categoria .identidad-equipo-pc .nombre-equipo { text-align: center; font: 700 12px/1.25 Arial, sans-serif; overflow-wrap: normal; }
+  }
 </style>
