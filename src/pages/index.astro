@@ -315,13 +315,11 @@ const datosEstructurados = {
           <div class="equipos">
             {categoriaActual.equipos.map(equipo => (
               <a class="equipo" href={`/equipos/${crearSlug(equipo)}`}>
-                {fotosTarjeta.has(crearSlug(equipo)) && (
                   <picture class="foto-equipo-pc">
-                    <source media="(min-width: 801px)" srcset={fotosTarjeta.get(crearSlug(equipo))} />
+                    <source media="(min-width: 801px)" srcset={obtenerEscudo(equipo)} />
                     <img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" alt="" loading="lazy" decoding="async" />
                   </picture>
-                )}
-                <div class="identidad-equipo-pc"><div class="escudo"><img src={obtenerEscudo(equipo)} alt="" width="36" height="36" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';" /><span class="escudo-provisional">{equipo.charAt(0)}</span></div>
+                <div class="identidad-equipo-pc solo-escudo-grande"><div class="escudo"><img src={obtenerEscudo(equipo)} alt="" width="36" height="36" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';" /><span class="escudo-provisional">{equipo.charAt(0)}</span></div>
                 <span class="nombre-equipo">{equipo}</span></div><span class="flecha-equipo" aria-hidden="true">›</span>
               </a>
             ))}
@@ -498,16 +496,6 @@ const datosEstructurados = {
       </div>
     </dialog>
 
-    <footer class="pie">
-      <div class="contenedor pie-interior">
-        <div>
-          <strong>Elite Jerseys</strong>
-          <p>Catálogo independiente de camisetas de fútbol.</p>
-        </div>
-
-        <a href="#">Volver arriba ↑</a>
-      </div>
-    </footer>
 
     <script
       id="indice-equipos"
@@ -3185,6 +3173,10 @@ const datosEstructurados = {
     .nav-busqueda input { height:44px; font-size:16px; }
     .sugerencias-superiores { width:100%; max-width:100%; }
   }
+  @media (min-width: 801px) {
+    .pagina-categoria .identidad-equipo-pc.solo-escudo-grande { grid-template-columns: minmax(0, 1fr); }
+    .pagina-categoria .identidad-equipo-pc.solo-escudo-grande .escudo { display: none; }
+  }
 </style>
 
 <style is:global>
@@ -3288,7 +3280,7 @@ const datosEstructurados = {
     .pagina-categoria .categorias-pc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
     .categorias-pc a { padding: 10px 15px; border: 1px solid #dfe5e1; border-radius: 12px; background: white; color: #242b26; text-decoration: none; font-size: 13px; font-weight: 750; }
     .categorias-pc a[aria-current="page"] { background: #dcece3; color: #146c43; border-color: #b7cdc1; }
-    .pagina-categoria .equipos { grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; padding: 0; border: 0; background: transparent; }
+    .pagina-categoria .equipos { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; padding: 0; border: 0; background: transparent; }
     .pagina-categoria .equipo { display: grid; grid-template-columns: 26px minmax(0, 1fr) 26px; align-content: start; align-items: center; column-gap: 4px; row-gap: 8px; padding: 10px; }
     .pagina-categoria .foto-equipo-pc { display: block; grid-column: 1 / -1; height: 145px; overflow: hidden; }
     .foto-equipo-pc img { display: block; width: 100%; height: 100%; object-fit: contain; }
@@ -3305,5 +3297,17 @@ const datosEstructurados = {
     .pagina-categoria .identidad-equipo-pc .escudo { width: 24px !important; height: 24px !important; margin: 0; }
     .pagina-categoria .identidad-equipo-pc .escudo img { width: 100% !important; height: 100% !important; object-fit: contain; }
     .pagina-categoria .identidad-equipo-pc .nombre-equipo { text-align: center; font: 700 12px/1.25 Arial, sans-serif; overflow-wrap: normal; }
+  }
+  @media (min-width: 801px) {
+    .pagina-categoria .solo-escudo-grande .escudo { display: none !important; }
+    .pagina-categoria .identidad-equipo-pc.solo-escudo-grande { display: flex !important; justify-content: center; }
+    .pagina-categoria .solo-escudo-grande .nombre-equipo { width: 100%; text-align: center; }
+  }
+
+  @media (max-width: 800px) {
+    .pagina-categoria { display: flex; flex-direction: column; }
+    .pagina-categoria .categorias-pc { display: flex; order: -1; gap: 8px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; }
+    .categorias-pc a { flex: 0 0 auto; padding: 8px 12px; border: 1px solid #dfe5e1; border-radius: 12px; background: white; color: #242b26; text-decoration: none; font-size: 12px; font-weight: 750; }
+    .categorias-pc a[aria-current="page"] { background: #dcece3; color: #146c43; border-color: #b7cdc1; }
   }
 </style>
