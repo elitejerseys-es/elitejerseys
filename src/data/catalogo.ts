@@ -1,3 +1,4 @@
+
 export const categorias = [
   {
     nombre: "Liga Española",
@@ -67,11 +68,18 @@ export const categorias = [
     ]
   },
   {
-    nombre: "Otros",
+    nombre: "Otros Deportes",
     temporada: "",
     slug: "otros",
     logo: "/images/ligas/otros.webp",
     equipos: ["F1"]
+  },
+  {
+    nombre: "Electrónica",
+    temporada: "",
+    slug: "electronica",
+    logo: "/images/ligas/electronica.webp",
+    equipos: ["Auriculares"]
   }
 ];
 

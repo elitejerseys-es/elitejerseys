@@ -89,10 +89,11 @@ const carpetaEquipo = path.join(
 
 const camisetas: Camiseta[] = [];
 const extensionesImagen = /\.webp$/i;
-const esF1 = categoria === "Otros" && equipoSlug === "f1";
+const esF1 = categoriaActual?.slug === "otros" && equipoSlug === "f1";
+const esAuriculares = categoriaActual?.slug === "electronica" && equipoSlug === "auriculares";
 const carpetaProductos = esF1
   ? path.join(process.cwd(), "public", "camisetas", "otros", "f1")
-  : carpetaEquipo;
+  : esAuriculares ? path.join(process.cwd(), "public", "camisetas", "electronica", "auriculares") : carpetaEquipo;
 const tipoProducto = (nombre: string, clubSlug = equipoSlug) => {
   const n = nombre.toLowerCase();
   if (n.startsWith("chandal-entera-") || n.startsWith("chandal-cremallera-entera-")) return "chandal-entera";
@@ -117,7 +118,7 @@ function registrarProducto(carpeta: string, segmentos: string[], clubNombre: str
   const imagenes = [portada, ...archivos.filter(archivo => archivo !== portada)].map(archivo => url("camisetas", archivo));
   camisetas.push({
     id: segmentos.length === 2 ? segmentos[1] : segmentos.join("--"), src: imagenes[0], fullSrc: imagenes[0],
-    thumbSrc: esF1 ? imagenes[0] : url("miniaturas", "01.webp"), imagenes, clubNombre, clubSlug, tipo
+    thumbSrc: esF1 ? imagenes[0] : esAuriculares && !fs.existsSync(path.join(process.cwd(), "public", "miniaturas", ...segmentos, "01.webp")) ? imagenes[0] : url("miniaturas", "01.webp"), imagenes, clubNombre, clubSlug, tipo
   });
 }
 const directorios = (carpeta: string) => fs.readdirSync(carpeta, { withFileTypes: true })
@@ -130,6 +131,16 @@ if (fs.existsSync(carpetaProductos)) {
       registrarProducto(path.join(carpetaProductos, producto.name),
         ["otros", "f1", producto.name],
         `F1 · ${producto.name.toUpperCase()}`, "f1", "f1");
+    }
+  } else if (esAuriculares) {
+    for (const producto of directorios(carpetaProductos)) {
+      const nombre = producto.name.replace(/-/g, " ")
+        .replace(/\bairpods\b/gi, "AirPods")
+        .replace(/\bpro\b/gi, "Pro")
+        .replace(/\b(\d+) generacion\b/gi, "$1ª generación")
+        .replace(/\busbc\b|\busb c\b/gi, "USB-C")
+        .replace(/^./, letra => letra.toUpperCase());
+      registrarProducto(path.join(carpetaProductos, producto.name), ["electronica", "auriculares", producto.name], nombre, "auriculares", "auriculares");
     }
   } else {
     for (const producto of directorios(carpetaProductos)) {
@@ -506,7 +517,7 @@ const datosEstructurados = {
           <details class="nav-desplegable nav-ligas">
             <summary><span class="nav-ligas-icono" aria-hidden="true">⚽</span><span class="nav-ligas-titulo">Ligas</span><span aria-hidden="true">⌄</span></summary>
             <div class="nav-menu">
-              {categoriasOrdenadas.filter(c => c.slug !== "selecciones" && c.slug !== "otros").map(c => (
+              {categoriasOrdenadas.filter(c => c.slug !== "selecciones" && c.slug !== "otros" && c.slug !== "electronica").map(c => (
                 <details class="nav-subcategoria">
                   <summary><img src={c.logo} alt="" width="25" height="25" /><span>{c.nombre}</span><span class="nav-subflecha" aria-hidden="true">⌄</span></summary>
                   <div class="nav-submenu">
@@ -527,16 +538,24 @@ const datosEstructurados = {
             </div>
           </details>
           <details class="nav-desplegable">
-            <summary><img src="/images/ligas/otros.webp?v=2" alt="" width="20" height="20" style="object-fit:contain;vertical-align:middle;margin-right:5px;" />Otros <span aria-hidden="true">⌄</span></summary>
+            <summary><img src="/images/ligas/otros.webp?v=2" alt="" width="20" height="20" style="object-fit:contain;vertical-align:middle;margin-right:5px;" />Otros Deportes <span aria-hidden="true">⌄</span></summary>
             <div class="nav-menu nav-menu-otros">
               {categoriasOrdenadas.find(c => c.slug === "otros")?.equipos.map(seccion => (
                 <a href={`/equipos/${crearSlug(seccion)}`}><img src="/images/equipos/f1.webp?v=2" alt="" width="20" height="20" style="object-fit:contain;vertical-align:middle;margin-right:5px;" /><span>{seccion}</span></a>
               ))}
             </div>
           </details>
+          <details class="nav-desplegable">
+            <summary><img src="/images/ligas/electronica.webp" alt="" width="20" height="20" style="object-fit:contain;vertical-align:middle;margin-right:5px;" />Electrónica <span aria-hidden="true">⌄</span></summary>
+            <div class="nav-menu nav-menu-otros">
+              {categoriasOrdenadas.find(c => c.slug === "electronica")?.equipos.map(seccion => (
+                <a href={`/equipos/${crearSlug(seccion)}`}><img src={obtenerEscudo(seccion)} alt="" width="20" height="20" style="object-fit:contain;vertical-align:middle;margin-right:5px;" /><span>{seccion}</span></a>
+              ))}
+            </div>
+          </details>
         </nav>
         <div class="nav-busqueda">
-          <input id="buscador-superior" type="search" placeholder="⌕ Buscar equipos..." autocomplete="off" aria-label="Buscar equipos desde la cabecera" aria-controls="sugerencias-superiores" aria-expanded="false" />
+          <input id="buscador-superior" type="search" placeholder="⌕ Buscar..." autocomplete="off" aria-label="Buscar equipos desde la cabecera" aria-controls="sugerencias-superiores" aria-expanded="false" />
           <div id="sugerencias-superiores" class="sugerencias-superiores" hidden></div>
         </div>
       </div>
@@ -652,7 +671,7 @@ const datosEstructurados = {
 
         camisetas.length > 0 ? (
           <>
-            <div class="filtros-rapidos filtros-producto" role="group" aria-label="Filtrar productos por edad" style={esF1 ? "display:none" : undefined}>
+            <div class="filtros-rapidos filtros-producto" role="group" aria-label="Filtrar productos por edad" style={(esF1 || esAuriculares) ? "display:none" : undefined}>
               <button type="button" class="filtro-rapido activo" data-filtro-tipo="todos" aria-pressed="true">Todos</button>
               <button type="button" class="filtro-rapido" data-filtro-tipo="adulto" aria-pressed="false">Adulto - Versión Aficionado</button>
               <button type="button" class="filtro-rapido" data-filtro-tipo="jugador" aria-pressed="false">Adulto - Versión Jugador</button>
@@ -678,13 +697,13 @@ const datosEstructurados = {
                      data-producto={camiseta.tipo}
                      data-club-slug={camiseta.clubSlug}
                      data-club-name={camiseta.clubNombre}
-                    data-titulo={`${camiseta.clubNombre} · ${camiseta.id}`}
-                    aria-label={`Ver fotografías de la camiseta ${indice + 1} de ${equipo}`}
+                    data-titulo={esAuriculares ? camiseta.clubNombre : `${camiseta.clubNombre} · ${camiseta.id}`}
+                    aria-label={esAuriculares ? `Ver fotografías de ${camiseta.clubNombre}` : `Ver fotografías de la camiseta ${indice + 1} de ${equipo}`}
                   >
                     <div class="foto-imagen">
                       <img
                         src={camiseta.thumbSrc}
-                        alt={`Camiseta ${indice + 1} de ${equipo}`}
+                        alt={esAuriculares ? camiseta.clubNombre : `Camiseta ${indice + 1} de ${equipo}`}
                         width="800" height="1000"
                         loading={indice < 4 ? "eager" : "lazy"}
                         fetchpriority={indice === 0 ? "high" : "auto"}
@@ -695,6 +714,7 @@ const datosEstructurados = {
                       <span class="imagen-no-disponible"><span>Imagen no disponible</span></span>
                       <span class="ampliar">Ver fotografías</span>
                     </div>
+                    {esAuriculares && <div style="padding:12px 8px;text-align:center;color:inherit;"><strong>{camiseta.clubNombre}</strong><div>30 €</div></div>}
                   </button>
                 ))
               }
@@ -711,9 +731,9 @@ const datosEstructurados = {
         ) : (
           <section class="sin-fotos">
             <span>📷</span>
-            <h2>Todavía no hay camisetas</h2>
+            <h2>{esAuriculares ? "Todavía no hay auriculares" : "Todavía no hay camisetas"}</h2>
             <p>
-              Crea una carpeta para cada camiseta e incluye una fotografía llamada 01.webp.
+              {esAuriculares ? "Crea una carpeta para cada producto e incluye una fotografía llamada 01.webp." : "Crea una carpeta para cada camiseta e incluye una fotografía llamada 01.webp."}
             </p>
           </section>
         )
@@ -6701,6 +6721,8 @@ const datosEstructurados = {
         botonPresupuesto.dataset.producto = tarjeta.dataset.producto || "adulto";
         botonPresupuesto.dataset.temporada = "";
         botonPresupuesto.dataset.tipo = "";
+        botonPresupuesto.dataset.clubName = tarjeta.dataset.producto === "auriculares" ? tarjeta.dataset.clubName || "" : "";
+        botonPresupuesto.dataset.clubSlug = tarjeta.dataset.producto === "auriculares" ? tarjeta.dataset.clubSlug || "" : "";
       }
       const viejo = document.getElementById("visor");
       if (viejo) {
@@ -7447,6 +7469,7 @@ const datosEstructurados = {
             <option value="nino">Conjunto Niño</option>
             <option value="pantalones">Pantalones</option>
             <option value="f1">F1 · 20 €</option>
+            <option value="auriculares">Auriculares · 30 €</option>
             <option value="chandal-pecho">Chándal - Cremallera Pecho</option>
             <option value="chandal-entera">Chándal - Cremallera Entera</option>
           </select>
@@ -8570,12 +8593,14 @@ import { jsPDF } from "jspdf";
     finalView?.classList.toggle("is-active",view==="final");
     if(view==="final") renderFinal();
     $("#ej-order-panel")?.classList.toggle("ej-mobile-final-mode",view==="final");
-    $("#ej-order-title").textContent=view==="config"?(productType.value==="f1"?"Configurar producto F1":isSpainTracksuit()?"Configurar chándal":productType.value==="nino"?"Configurar conjunto infantil":productType.value==="retro-especial"?"Configurar Retro/Especial":productType.value==="pantalones"?"Configurar pantalones":"Configurar camiseta"):view==="final"?"Resumen del presupuesto":"Mi presupuesto";
+    $("#ej-order-title").textContent=view==="config"?(productType.value==="auriculares"?"Configurar producto":productType.value==="f1"?"Configurar producto F1":isSpainTracksuit()?"Configurar chándal":productType.value==="nino"?"Configurar conjunto infantil":productType.value==="retro-especial"?"Configurar Retro/Especial":productType.value==="pantalones"?"Configurar pantalones":"Configurar camiseta"):view==="final"?"Resumen del presupuesto":"Mi presupuesto";
     document.documentElement.style.overflow="hidden";
   }
   function close(){overlay.classList.remove("is-open");overlay.setAttribute("aria-hidden","true");document.documentElement.style.overflow="";}
   function fillSizes(){
-    const arr=productType.value==="nino"?childSizes:adultSizes;
+    const sinTalla=productType.value==="auriculares";
+    size.closest(".ej-order-field")?.classList.toggle("ej-order-hidden",sinTalla);
+    const arr=sinTalla?["No aplica"]:productType.value==="nino"?childSizes:adultSizes;
     size.innerHTML=arr.map(x=>`<option>${x}</option>`).join("");
     $("#ej-version-wrap").classList.toggle("ej-order-hidden",true);
     calc();
@@ -8583,6 +8608,7 @@ import { jsPDF } from "jspdf";
   function isSpecialProduct(){ return productType.value === "retro-especial"; }
   function allowsExtras(){ return ["adulto","jugador","mujer","nino"].includes(productType.value); }
   function unitPrice(){
+    if(productType.value==="auriculares") return 30;
     if(productType.value==="f1") return 20;
     if(productType.value==="pantalones") return 12;
     if(isSpainTracksuit()) return productType.value==="chandal-entera"?33:28;
@@ -8642,20 +8668,20 @@ import { jsPDF } from "jspdf";
     isGermanTeam = GERMAN_TEAMS.has(CURRENT_TEAM_SLUG) || /(?:bundesliga|alemana|alemania|germany)/i.test(TEAM_CATEGORY);
     isFrenchTeam = FRENCH_TEAMS.has(CURRENT_TEAM_SLUG) || /(?:ligue\s*1|francesa|francia|france)/i.test(TEAM_CATEGORY);
     CAN_PATCHES = CAN_CUSTOMIZE || isSpanishTeam || isEnglishTeam || isItalianTeam || isGermanTeam || isFrenchTeam || CURRENT_TEAM_SLUG === "espana";
-    if (TEAM_CATEGORY === "Otros" || CURRENT_TEAM_SLUG === "f1") { CAN_CUSTOMIZE = false; CAN_PATCHES = false; }
+    if (CURRENT_TEAM_SLUG === "f1" || CURRENT_TEAM_SLUG === "auriculares") { CAN_CUSTOMIZE = false; CAN_PATCHES = false; }
     document.querySelector("[data-personalizacion-control]")?.classList.toggle("ej-order-hidden", !CAN_CUSTOMIZE);
     document.querySelector("[data-parches-control]")?.classList.toggle("ej-order-hidden", !CAN_PATCHES);
     current={
       image:btn.dataset.image || card?.dataset?.fullSrc || img?.currentSrc || img?.src || "",
       name:(btn.dataset.clubName || card?.dataset?.clubName || document.querySelector("h1")?.textContent || document.title.split("|")[0] || "Camiseta").trim(),
-      detail:text || "Camiseta",
+      detail:CURRENT_TEAM_SLUG === "auriculares" ? "Auriculares" : text || "Camiseta",
       temporada:btn.dataset.temporada || card?.dataset?.temporada || "",
-      tipo:btn.dataset.tipo || card?.dataset?.tipo || "",
+      tipo:CURRENT_TEAM_SLUG === "auriculares" ? "Auriculares" : btn.dataset.tipo || card?.dataset?.tipo || "",
       clubSlug:CURRENT_TEAM_SLUG
     };
     $("#ej-order-img").src=current.image;
     $("#ej-order-name").textContent=current.name;
-    $("#ej-order-detail").textContent=isSpainTracksuit()?"Chándal":current.detail.slice(0,120);
+    $("#ej-order-detail").textContent=CURRENT_TEAM_SLUG === "auriculares" ? "Auriculares" : isSpainTracksuit()?"Chándal":current.detail.slice(0,120);
     const detectedType = btn.dataset.producto || "adulto";
     productType.value = detectedType === "chandal" ? "chandal-pecho" : detectedType;
     document.querySelector("[data-personalizacion-control]")?.classList.toggle("ej-order-hidden",!allowsExtras() || !CAN_CUSTOMIZE);
@@ -8663,7 +8689,7 @@ import { jsPDF } from "jspdf";
     personalize.disabled=!allowsExtras() || !CAN_CUSTOMIZE;
     patches.disabled=!allowsExtras() || !CAN_PATCHES;
     productType.disabled=true;
-    productType.closest(".ej-order-field")?.classList.toggle("ej-order-hidden", productType.value === "f1");
+    productType.closest(".ej-order-field")?.classList.toggle("ej-order-hidden", ["f1","auriculares"].includes(productType.value));
     version.value=productType.value==="jugador"?"jugador":"aficionado"; qty.value="1";
     personalize.checked=false; patches.checked=false; spainChampion.checked=false; spainGold.checked=false;
     setupPatchOptions();
@@ -8694,8 +8720,9 @@ import { jsPDF } from "jspdf";
       const isChild=x.product==="Conjunto niño";
       const isTracksuit=/^Chándal/.test(x.product);
       const isPants=x.product==="Pantalones";
+      const isAudio=x.product==="Auriculares";
       const isF1=x.product==="F1";
-      const productText=isTracksuit?x.product:isChild?"Conjunto Niño":x.product;
+      const productText=isAudio?esc(x.name):isTracksuit?x.product:isChild?"Conjunto Niño":x.product;
       const versionText=isChild?"Única":(/Jugador/i.test(x.product||"")?"Jugador":/Mujer/i.test(x.product||"")?"Mujer":/Especial|Retro/i.test(x.product||"")?"Retro/Especial":"Aficionado");
       const personalization=x.personalize?`${x.playerName || "—"} ${x.playerNumber || ""}`:"No";
       return `
@@ -8703,14 +8730,14 @@ import { jsPDF } from "jspdf";
         <div class="ej-v31-article-head">
           <div>
             <span class="ej-v31-kicker">ARTÍCULO ${i+1}</span>
-            <strong>${isF1?"Detalle del producto F1":"Detalle de la camiseta"}</strong>
+            <strong>${isAudio?"Detalle del producto":isF1?"Detalle del producto F1":"Detalle de la camiseta"}</strong>
           </div>
         </div>
         <div class="ej-budget-preview">
-          <img class="ej-budget-thumb" src="${esc(safeImageUrl(x.image)||"")}" alt="Camiseta ${esc(x.name)}" loading="lazy" />
-          <div class="ej-budget-preview-info"><strong>${esc(x.name)}</strong><small>${esc(x.temporada||"")} · ${esc(x.tipo||"Equipación")}</small></div>
+          <img class="ej-budget-thumb" src="${esc(safeImageUrl(x.image)||"")}" alt="${isAudio?"":"Camiseta "}${esc(x.name)}" loading="lazy" />
+          <div class="ej-budget-preview-info"><strong>${esc(x.name)}</strong><small>${isAudio?"Auriculares":`${esc(x.temporada||"")} · ${esc(x.tipo||"Equipación")}`}</small></div>
         </div>
-        ${!isF1?`<div class="ej-v29-row ej-v29-team">
+        ${!isF1 && !isAudio?`<div class="ej-v29-row ej-v29-team">
           <span>Equipo</span>
           <strong>${esc(x.name)}</strong>
         </div>`:""}
@@ -8718,19 +8745,19 @@ import { jsPDF } from "jspdf";
           <span>Producto</span>
           <strong>${productText}</strong>
         </div>
-        ${!isTracksuit && !isPants && !isF1 && x.product!=="Retro/Especial"?`<div class="ej-v29-row">
+        ${!isTracksuit && !isPants && !isF1 && !isAudio && x.product!=="Retro/Especial"?`<div class="ej-v29-row">
           <span>Versión</span>
           <strong>${versionText}</strong>
         </div>`:""}
-        <div class="ej-v29-row">
+        ${!isAudio?`<div class="ej-v29-row">
           <span>Talla</span>
           <strong>${esc(x.size)}</strong>
-        </div>
+        </div>`:""}
         <div class="ej-v29-row">
           <span>Cantidad</span>
           <strong>${x.qty}</strong>
         </div>
-        ${!isTracksuit && !isPants && !isF1 && x.product!=="Retro/Especial"?`<div class="ej-v29-row">
+        ${!isTracksuit && !isPants && !isF1 && !isAudio && x.product!=="Retro/Especial"?`<div class="ej-v29-row">
           <span>Nombre + dorsal</span>
           <strong>${esc(personalization)}</strong>
         </div>
@@ -8763,7 +8790,7 @@ import { jsPDF } from "jspdf";
       <article class="ej-mobile-final-item">
         <img src="${esc(safeImageUrl(x.image)||"")}" alt="${esc(x.name)}" loading="lazy">
         <div><strong>${esc(x.name)}</strong><small>${esc(x.product)}</small>
-        <small>Talla: ${esc(x.size)} · Cantidad: ${safeQty(x.qty)}</small>
+        <small>${x.product==="Auriculares"?"":`Talla: ${esc(x.size)} · `}Cantidad: ${safeQty(x.qty)}</small>
         ${x.personalize?`<small>Nombre: ${esc(x.playerName)} · Dorsal: ${esc(x.playerNumber)}</small>`:""}
         ${x.patches?`<small>Parches: ${esc(Array.isArray(x.spainPatches)&&x.spainPatches.length?x.spainPatches.map(k=>PATCH_OPTIONS[k]?.label||k).join(", "):PATCH_OPTIONS[x.patchType]?.label||"Sí")}</small>`:""}
         </div><b>${money(x.total)}</b>
@@ -8782,7 +8809,7 @@ import { jsPDF } from "jspdf";
       btn.dataset.clubName=x.name;
       btn.dataset.temporada=x.temporada||"";
       btn.dataset.tipo=x.tipo||"";
-      btn.dataset.producto=x.product==="F1"?"f1":x.product==="Pantalones"?"pantalones":/^Chándal.*Entera/.test(x.product)?"chandal-entera":/^Chándal/.test(x.product)?"chandal-pecho":x.product==="Conjunto niño"?"nino":x.product==="Retro/Especial"?"retro-especial":/Jugador/.test(x.product)?"jugador":/Mujer/.test(x.product)?"mujer":"adulto";
+      btn.dataset.producto=x.product==="Auriculares"?"auriculares":x.product==="F1"?"f1":x.product==="Pantalones"?"pantalones":/^Chándal.*Entera/.test(x.product)?"chandal-entera":/^Chándal/.test(x.product)?"chandal-pecho":x.product==="Conjunto niño"?"nino":x.product==="Retro/Especial"?"retro-especial":/Jugador/.test(x.product)?"jugador":/Mujer/.test(x.product)?"mujer":"adulto";
       openConfig(btn);
       size.value=x.size;qty.value=String(safeQty(x.qty));
       personalize.checked=!!x.personalize;patches.checked=!!x.patches;
@@ -8844,7 +8871,7 @@ import { jsPDF } from "jspdf";
     }
     const q=Math.min(20,Math.max(1,parseInt(qty.value)||1));
     qty.value=String(q);
-    const prod=productType.value==="f1"?"F1":isSpainTracksuit()?(productType.value==="chandal-entera"?"Chándal - Cremallera Entera":"Chándal - Cremallera Pecho"):productType.value==="pantalones"?"Pantalones":productType.value==="nino"?"Conjunto niño":productType.value==="retro-especial"?"Retro/Especial":productType.value==="jugador"?"Adulto - Versión Jugador":productType.value==="mujer"?"Adulto - Versión Mujer":"Adulto - Versión Aficionado";
+    const prod=productType.value==="auriculares"?"Auriculares":productType.value==="f1"?"F1":isSpainTracksuit()?(productType.value==="chandal-entera"?"Chándal - Cremallera Entera":"Chándal - Cremallera Pecho"):productType.value==="pantalones"?"Pantalones":productType.value==="nino"?"Conjunto niño":productType.value==="retro-especial"?"Retro/Especial":productType.value==="jugador"?"Adulto - Versión Jugador":productType.value==="mujer"?"Adulto - Versión Mujer":"Adulto - Versión Aficionado";
     const newItem={...current,product:prod,size:size.value,qty:q,personalize:!isSpainTracksuit() && allowsExtras() && CAN_CUSTOMIZE && personalize.checked,
       playerName:$("#ej-player-name").value.trim(),playerNumber:$("#ej-player-number").value.trim(),
       patches:!isSpainTracksuit() && allowsExtras() && CAN_PATCHES && patches.checked,
@@ -8862,6 +8889,7 @@ import { jsPDF } from "jspdf";
   function recalcItem(x){
     const q=safeQty(x.qty);
     const child=x.product==="Conjunto niño";
+    if(x.product==="Auriculares") return {...x,qty:q,size:"No aplica",personalize:false,patches:false,spainPatches:null,patchType:"",total:30*q};
     if(x.product==="F1") return {...x,qty:q,personalize:false,patches:false,spainPatches:null,patchType:"",total:20*q};
     if(x.product==="Pantalones") return {...x,qty:q,personalize:false,patches:false,spainPatches:null,patchType:"",total:12*q};
     if(/^Chándal/.test(x.product)) return {...x,qty:q,personalize:false,patches:false,spainPatches:null,patchType:"",total:(/Entera/.test(x.product)?33:28)*q};
@@ -9037,7 +9065,7 @@ import { jsPDF } from "jspdf";
       let ly=cy+(compact?17:19)+nameLines.length*(compact?3.5:5);
       const child=x.product==="Conjunto niño";
       const isTracksuit=/^Chándal/.test(x.product);
-      const lines=(isTracksuit || x.product==="Pantalones" || x.product==="F1") ? [
+      const lines=x.product==="Auriculares"?[x.product, `Cantidad: ${x.qty}`]:(isTracksuit || x.product==="Pantalones" || x.product==="F1") ? [
         ...(x.temporada ? [String(x.temporada)] : []),
         x.product, `Talla: ${x.size}`, `Cantidad: ${x.qty}`
       ] : compact?[
@@ -9156,7 +9184,7 @@ import { jsPDF } from "jspdf";
     if(!cart.length){status.textContent="Añade al menos una camiseta.";return;}
     const allowedAdult=["S","M","L","XL","2XL","3XL"],allowedChild=["16","18","20","22","24","26","28"];
     for(const x of cart){
-      if(!(x.product==="Conjunto niño"?allowedChild:allowedAdult).includes(String(x.size)) || Number(x.qty)<1 || Number(x.qty)>20){
+      if((x.product!=="Auriculares" && !(x.product==="Conjunto niño"?allowedChild:allowedAdult).includes(String(x.size))) || Number(x.qty)<1 || Number(x.qty)>20){
         status.textContent="Revisa las tallas y cantidades de tu presupuesto.";return;
       }
       if(x.personalize && (!String(x.playerName||"").trim() || !/^\d{1,2}$/.test(String(x.playerNumber)) || Number(x.playerNumber)>99)){

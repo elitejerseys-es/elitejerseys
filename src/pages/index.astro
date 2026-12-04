@@ -156,7 +156,7 @@ if (fs.existsSync(carpetaCamisetas)) {
   }
 }
 // Todas las fotos 01.webp de todas las carpetas, no solo seis.
-const carruselPortada = [...productosPortada];
+const carruselPortada = productosPortada.filter(producto => equipoPorSlug.get(producto.slug)?.categoria !== "Electrónica");
 
 const fotosTarjeta = new Map<string, string>();
 for (const producto of productosPortada) {
@@ -267,7 +267,7 @@ const datosEstructurados = {
           <details class="nav-desplegable nav-ligas">
             <summary><span class="nav-ligas-icono" aria-hidden="true">⚽</span><span class="nav-ligas-titulo">Ligas</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
             <div class="nav-menu">
-              {categoriasOrdenadas.filter(c => c.slug !== "selecciones" && c.slug !== "otros").map(c => (
+              {categoriasOrdenadas.filter(c => c.slug.startsWith("liga-")).map(c => (
                 <details class="nav-subcategoria">
                   <summary><img src={c.logo} alt="" width="25" height="25" /><span>{c.nombre}</span><svg class="nav-subflecha" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
                   <div class="nav-submenu">
@@ -288,16 +288,24 @@ const datosEstructurados = {
             </div>
           </details>
           <details class="nav-desplegable">
-            <summary><img src="/images/ligas/otros.webp?v=2" alt="" width="20" height="20" style="object-fit:contain;vertical-align:middle;margin-right:5px;" />Otros <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
+            <summary><img src="/images/ligas/otros.webp?v=2" alt="" width="20" height="20" style="object-fit:contain;vertical-align:middle;margin-right:5px;" />Otros Deportes <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
             <div class="nav-menu nav-menu-otros">
               {categoriasOrdenadas.find(c => c.slug === "otros")?.equipos.map(seccion => (
                 <a href={`/equipos/${crearSlug(seccion)}`}><img src="/images/equipos/f1.webp?v=2" alt="" width="20" height="20" style="object-fit:contain;vertical-align:middle;margin-right:5px;" /><span>{seccion}</span></a>
               ))}
             </div>
           </details>
+          <details class="nav-desplegable">
+            <summary><img src="/images/ligas/electronica.webp" alt="" width="20" height="20" style="object-fit:contain;vertical-align:middle;margin-right:5px;" />Electrónica <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
+            <div class="nav-menu nav-menu-otros">
+              {categoriasOrdenadas.find(c => c.slug === "electronica")?.equipos.map(seccion => (
+                <a href={`/equipos/${crearSlug(seccion)}`}><img src={obtenerEscudo(seccion)} alt="" width="20" height="20" style="object-fit:contain;vertical-align:middle;margin-right:5px;" /><span>{seccion}</span></a>
+              ))}
+            </div>
+          </details>
         </nav>
         <div class="nav-busqueda">
-          <input id="buscador-superior" type="search" placeholder="⌕ Buscar equipos..." autocomplete="off" aria-label="Buscar equipos desde la cabecera" aria-controls="sugerencias-superiores" aria-expanded="false" />
+          <input id="buscador-superior" type="search" placeholder="⌕ Buscar en catálogo..." autocomplete="off" aria-label="Buscar en el catálogo desde la cabecera" aria-controls="sugerencias-superiores" aria-expanded="false" />
           <div id="sugerencias-superiores" class="sugerencias-superiores" hidden></div>
         </div>
       </div>
@@ -368,10 +376,10 @@ const datosEstructurados = {
         <div class="seccion-cabecera">
           <div>
             <span class="etiqueta-seccion">CATÁLOGO</span>
-            <h2>Ligas, selecciones y otros</h2>
+            <h2>Ligas, selecciones, otros deportes y electrónica</h2>
 
             <p>
-              Abre una categoría para consultar todos sus equipos.
+              Abre una categoría para consultar su catálogo.
             </p>
           </div>
 
@@ -411,7 +419,7 @@ const datosEstructurados = {
                       <strong>{categoria.nombre}</strong>
 
                       <small>
-                        {categoria.slug === "otros" ? `${categoria.equipos.length} secciones` : `${categoria.equipos.length} equipos · ${categoria.camisetas} camisetas`}
+                        {categoria.slug === "electronica" ? `${categoria.equipos.length} tipos de producto` : categoria.slug === "otros" ? `${categoria.equipos.length} secciones` : `${categoria.equipos.length} equipos · ${categoria.camisetas} camisetas`}
                       </small>
                     </span>
                   </div>
@@ -482,7 +490,7 @@ const datosEstructurados = {
 
         <div id="sin-resultados" class="sin-resultados" hidden>
           <span>⚽</span>
-          <h3>No se encontraron equipos</h3>
+          <h3>No se encontraron resultados</h3>
           <p>Prueba con otro nombre o elimina la búsqueda.</p>
         </div>
       </section>
@@ -607,7 +615,7 @@ const datosEstructurados = {
            const span=document.createElement("span"); span.textContent=item.nombre;
            a.append(img,span); sugerenciasArriba.append(a);
          }
-         if (!resultados.length) { const aviso=document.createElement("p"); aviso.textContent="No se encontraron equipos"; sugerenciasArriba.append(aviso); }
+         if (!resultados.length) { const aviso=document.createElement("p"); aviso.textContent="No se encontraron resultados"; sugerenciasArriba.append(aviso); }
          sugerenciasArriba.hidden=false;
          buscarArriba.setAttribute("aria-expanded","true");
        };
@@ -3309,5 +3317,10 @@ const datosEstructurados = {
     .pagina-categoria .categorias-pc { display: flex; order: -1; gap: 8px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; }
     .categorias-pc a { flex: 0 0 auto; padding: 8px 12px; border: 1px solid #dfe5e1; border-radius: 12px; background: white; color: #242b26; text-decoration: none; font-size: 12px; font-weight: 750; }
     .categorias-pc a[aria-current="page"] { background: #dcece3; color: #146c43; border-color: #b7cdc1; }
+  }
+</style>
+<style>
+  @media (min-width: 801px) {
+    .cabecera-interior { flex-wrap: wrap; gap: 8px 16px; }
   }
 </style>
