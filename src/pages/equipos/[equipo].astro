@@ -509,7 +509,11 @@ const datosEstructurados = {
         <div class="guia-cabecera">
           <button type="button" class="boton-guia-tallas" id="abrir-guia-tallas" aria-haspopup="dialog" aria-controls="modal-guia-tallas">
             <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.3 8.7 15.3 2.7a2 2 0 0 0-2.8 0L2.7 12.5a2 2 0 0 0 0 2.8l6 6a2 2 0 0 0 2.8 0l9.8-9.8a2 2 0 0 0 0-2.8Z"/><path d="m7.5 10.5 2 2m1-5 2 2m1-5 2 2m-9 7 2 2"/></svg>
-            GUÍA DE TALLAS
+            GUÍA DE TALLAS FÚTBOL
+          </button>
+          <button type="button" class="boton-guia-tallas" id="abrir-guia-tallas-nba" aria-haspopup="dialog" aria-controls="modal-guia-tallas-nba">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.3 8.7 15.3 2.7a2 2 0 0 0-2.8 0L2.7 12.5a2 2 0 0 0 0 2.8l6 6a2 2 0 0 0 2.8 0l9.8-9.8a2 2 0 0 0 0-2.8Z"/><path d="m7.5 10.5 2 2m1-5 2 2m1-5 2 2m-9 7 2 2"/></svg>
+            GUÍA DE TALLAS NBA
           </button>
         </div>
         <nav id="navegacion-principal" class="nav-principal" aria-label="Navegación principal">
@@ -555,7 +559,7 @@ const datosEstructurados = {
           </details>
         </nav>
         <div class="nav-busqueda">
-          <input id="buscador-superior" type="search" placeholder="⌕ Buscar..." autocomplete="off" aria-label="Buscar equipos desde la cabecera" aria-controls="sugerencias-superiores" aria-expanded="false" />
+          <input id="buscador-superior" type="search" placeholder="⌕ Buscar en catálogo..." autocomplete="off" aria-label="Buscar equipos desde la cabecera" aria-controls="sugerencias-superiores" aria-expanded="false" />
           <div id="sugerencias-superiores" class="sugerencias-superiores" hidden></div>
         </div>
       </div>
@@ -565,8 +569,19 @@ const datosEstructurados = {
 
     <dialog id="modal-guia-tallas" class="modal-guia-tallas" aria-label="Guía de tallas de Elite Jerseys">
       <div class="modal-guia-interior">
-        <button type="button" id="cerrar-guia-tallas" class="cerrar-guia-tallas" aria-label="Cerrar guía de tallas">×</button>
+        <button type="button" id="cerrar-guia-tallas" class="cerrar-guia-tallas" aria-label="Cerrar guía de tallas"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <img src="/images/guia-tallas-elite-jerseys.webp" alt="Guía de tallas de Elite Jerseys: versión aficionado y conjuntos de niño" width="1536" height="1024" loading="lazy" decoding="async" />
+      </div>
+    </dialog>
+
+    <dialog id="modal-guia-tallas-nba" class="modal-guia-tallas modal-guia-nba" aria-label="Guía de tallas NBA">
+      <div class="modal-guia-interior">
+        <button type="button" id="cerrar-guia-tallas-nba" class="cerrar-guia-tallas" aria-label="Cerrar guía de tallas NBA"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        {fs.existsSync(path.join(process.cwd(), "public", "images", "guia-tallas-nba.webp")) ? (
+          <img src="/images/guia-tallas-nba.webp" alt="Guía de tallas NBA" loading="lazy" decoding="async" />
+        ) : (
+          <div class="guia-nba-proximamente"><h2>Guía de tallas NBA</h2><p>Próximamente</p></div>
+        )}
       </div>
     </dialog>
 
@@ -840,6 +855,14 @@ const datosEstructurados = {
       botonAbrirGuia?.addEventListener("click", () => modalGuia?.showModal());
       botonCerrarGuia?.addEventListener("click", () => modalGuia?.close());
       modalGuia?.addEventListener("click", evento => { if(evento.target === modalGuia) modalGuia.close(); });
+       const botonAbrirGuiaNBA = document.querySelector<HTMLButtonElement>("#abrir-guia-tallas-nba");
+       const botonCerrarGuiaNBA = document.querySelector<HTMLButtonElement>("#cerrar-guia-tallas-nba");
+       const modalGuiaNBA = document.querySelector<HTMLDialogElement>("#modal-guia-tallas-nba");
+       botonAbrirGuiaNBA?.addEventListener("click", () => modalGuiaNBA?.showModal());
+       botonCerrarGuiaNBA?.addEventListener("click", () => modalGuiaNBA?.close());
+       modalGuiaNBA?.addEventListener("click", evento => {
+         if (evento.target === modalGuiaNBA) modalGuiaNBA.close();
+       });
       const botonMovil = document.querySelector<HTMLButtonElement>("#boton-menu-movil");
       const navegacion = document.querySelector<HTMLElement>("#navegacion-principal");
       const cerrarMovil = () => { navegacion?.classList.remove("menu-movil-abierto"); botonMovil?.setAttribute("aria-expanded", "false"); };
@@ -10579,4 +10602,105 @@ import { jsPDF } from "jspdf";
     flex-shrink: 0 !important;
   }
 }
+</style>
+
+<style is:global>
+  .modal-guia-tallas .cerrar-guia-tallas { display:grid !important; place-items:center !important; padding:0 !important; line-height:1 !important; }
+  .modal-guia-tallas .cerrar-guia-tallas svg { display:block; width:18px; height:18px; }
+  .cabecera .guia-cabecera { gap:6px; }
+  .guia-nba-proximamente { background:white; border-radius:12px; padding:48px 24px 32px; text-align:center; }
+  .modal-guia-nba:has(.guia-nba-proximamente) { width:min(440px, calc(100vw - 28px)); }
+  @media (min-width:801px) {
+    html body header.cabecera .cabecera-interior { gap:8px !important; flex-wrap:wrap !important; }
+    html body header.cabecera .guia-cabecera { margin-left:0; }
+    html body header.cabecera .guia-cabecera .boton-guia-tallas { min-height:38px; padding:0 8px; font-size:11px; gap:5px; letter-spacing:0; }
+    html body header.cabecera .guia-cabecera .boton-guia-tallas svg { width:16px; height:16px; }
+    html body header.cabecera .nav-principal { gap:2px; }
+    html body header.cabecera .nav-principal > a, html body header.cabecera .nav-desplegable > summary { padding-inline:6px !important; }
+    html body header.cabecera .nav-busqueda { width:160px; }
+  }
+  @media (min-width:1280px) {
+    html body header.cabecera .cabecera-interior { flex-wrap:nowrap !important; }
+    html body header.cabecera .nav-busqueda { flex:1 1 160px; min-width:110px; max-width:205px; }
+  }
+  @media (max-width:800px) {
+    html body header.cabecera .guia-cabecera .boton-guia-tallas { flex:1 1 0; width:auto !important; min-width:0; white-space:normal !important; gap:5px !important; padding:6px !important; font-size:11px !important; }
+  }
+</style>
+
+<style is:global>
+@media (min-width: 801px) {
+  html body header.cabecera .guia-cabecera { margin-left: 0 !important; gap: 6px !important; }
+  html body header.cabecera .guia-cabecera .boton-guia-tallas {
+    width: auto !important; min-height: 38px !important; padding: 0 8px !important;
+    font-size: 11px !important; gap: 5px !important; letter-spacing: 0 !important;
+  }
+  html body header.cabecera .guia-cabecera .boton-guia-tallas svg { width: 16px !important; height: 16px !important; }
+  html body header.cabecera .nav-busqueda { width: 160px !important; }
+}
+@media (min-width: 1280px) {
+  html body header.cabecera .nav-busqueda { flex: 1 1 160px !important; min-width: 110px !important; max-width: 205px !important; }
+}
+</style>
+
+<style is:global>
+  /* Ajuste exclusivo de la guía NBA con imagen. */
+  #modal-guia-tallas-nba:has(.modal-guia-interior > img) {
+    inset: 0 !important;
+    margin: auto !important;
+    width: min(1199px, calc(100vw - 28px), calc((100dvh - 30px) * 1199 / 1312)) !important;
+    height: fit-content !important;
+    max-width: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+  }
+  #modal-guia-tallas-nba:has(.modal-guia-interior > img) .modal-guia-interior {
+    position: relative;
+    width: 100% !important;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+  #modal-guia-tallas-nba .modal-guia-interior > img,
+  #modal-guia-tallas-nba .modal-guia-interior > img:hover {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    object-fit: contain !important;
+    background: transparent !important;
+    transform: none !important;
+    margin: 0 !important;
+  }
+</style>
+
+<style is:global>
+  /* Guía de fútbol: ajustar el contenedor a la imagen, también en hover. */
+  #modal-guia-tallas {
+    inset: 0 !important;
+    margin: auto !important;
+    width: min(1200px, calc(100vw - 28px), calc((100dvh - 30px) * 1.5)) !important;
+    height: fit-content !important;
+    max-width: none !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+  }
+  #modal-guia-tallas .modal-guia-interior {
+    position: relative;
+    width: 100% !important;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+  #modal-guia-tallas .modal-guia-interior > img,
+  #modal-guia-tallas .modal-guia-interior > img:hover {
+    display: block !important;
+    width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    object-fit: contain !important;
+    background: transparent !important;
+    transform: none !important;
+    margin: 0 !important;
+  }
 </style>
