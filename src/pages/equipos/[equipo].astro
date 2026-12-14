@@ -216,6 +216,22 @@ if (fs.existsSync(carpetaProductos)) {
   }
 }
 
+// Orden de dorsales exclusivamente para los equipos NBA.
+if (esEquipoNBA) {
+  const archivoDorsales = path.join(process.cwd(), "src", "data", "dorsales-nba.json");
+  const datos = fs.existsSync(archivoDorsales)
+    ? JSON.parse(fs.readFileSync(archivoDorsales, "utf8")) as Record<string, Record<string, string | null>>
+    : {};
+  const dorsales = datos[equipoSlug] ?? {};
+  const ordenDorsal = (camiseta: Camiseta) => {
+    const dorsal = dorsales[camiseta.id.split("--").pop() ?? camiseta.id];
+    if (dorsal === null) return 101;
+    if (typeof dorsal !== "string" || !/^(?:00|0|[1-9][0-9]?)$/.test(dorsal)) return 102;
+    return dorsal === "00" ? 0 : Number(dorsal) + 1;
+  };
+  camisetas.sort((a, b) => ordenDorsal(a) - ordenDorsal(b));
+}
+
 interface TemaEquipo {
   primario: string;
   secundario: string;
@@ -761,7 +777,7 @@ const datosEstructurados = {
           </section>
         ) : camisetas.length > 0 ? (
           <>
-            <div class="filtros-rapidos filtros-producto" role="group" aria-label="Filtrar productos por edad" style={(esF1 || esAuriculares) ? "display:none" : undefined}>
+            <div class="filtros-rapidos filtros-producto" role="group" aria-label="Filtrar productos por edad" style={(esF1 || esAuriculares || esEquipoNBA) ? "display:none" : undefined}>
               <button type="button" class="filtro-rapido activo" data-filtro-tipo="todos" aria-pressed="true">Todos</button>
               <button type="button" class="filtro-rapido" data-filtro-tipo="adulto" aria-pressed="false">Adulto - Versión Aficionado</button>
               <button type="button" class="filtro-rapido" data-filtro-tipo="jugador" aria-pressed="false">Adulto - Versión Jugador</button>
