@@ -1,4 +1,6 @@
 ---
+import { PRECIOS_BASE } from "../../data/precios";
+import { equiposNBA } from "../../data/equipos-nba";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -73,38 +75,7 @@ const { equipo, categoria } = Astro.props;
 
 const equipoSlug = crearSlug(equipo);
 
-const equiposNBA = [
-  "Atlanta Hawks",
-  "Boston Celtics",
-  "Brooklyn Nets",
-  "Charlotte Hornets",
-  "Chicago Bulls",
-  "Cleveland Cavaliers",
-  "Dallas Mavericks",
-  "Denver Nuggets",
-  "Detroit Pistons",
-  "Golden State Warriors",
-  "Houston Rockets",
-  "Indiana Pacers",
-  "Los Angeles Clippers",
-  "Los Angeles Lakers",
-  "Memphis Grizzlies",
-  "Miami Heat",
-  "Milwaukee Bucks",
-  "Minnesota Timberwolves",
-  "New Orleans Pelicans",
-  "New York Knicks",
-  "Oklahoma City Thunder",
-  "Orlando Magic",
-  "Philadelphia 76ers",
-  "Phoenix Suns",
-  "Portland Trail Blazers",
-  "Sacramento Kings",
-  "San Antonio Spurs",
-  "Toronto Raptors",
-  "Utah Jazz",
-  "Washington Wizards"
-];
+
 const esNBA = equipoSlug === "nba" && categoria === "Otros Deportes";
 const esEquipoNBA = categoria === "NBA";
 const categoriaActual = [...categorias, { nombre: "NBA", slug: "nba", temporada: "", logo: "/images/equipos/nba.webp", equipos: equiposNBA }].find(
@@ -624,8 +595,27 @@ const datosEstructurados = {
           </details>
           <details class="nav-desplegable">
             <summary><img src="/images/ligas/otros.webp?v=2" alt="" width="20" height="20" style="object-fit:contain;vertical-align:middle;margin-right:5px;" />Otros Deportes <span aria-hidden="true">⌄</span></summary>
-            <div class="nav-menu nav-menu-otros">
-              {categoriasOrdenadas.find(c => c.slug === "otros")?.equipos.map(seccion => (
+            <div class="nav-menu nav-menu-otros nav-otros-deportes">
+              {categoriasOrdenadas.find(c => c.slug === "otros")?.equipos.map(seccion => crearSlug(seccion) === "nba" ? (
+                <>
+                  <details class="nav-subcategoria nav-nba-desplegable">
+                    <summary>
+                      <img src={obtenerEscudo(seccion)} alt="" width="25" height="25" />
+                      <span>NBA</span>
+                      <span class="nav-subflecha" aria-hidden="true">&#8250;</span>
+                    </summary>
+                    <div class="nav-submenu">
+                      <a href="/equipos/nba"><img src={obtenerEscudo("NBA")} alt="" width="25" height="25" /><span>Ver todos los equipos</span></a>
+                      {equiposNBA.map(nombre => (
+                        <a href={`/equipos/${crearSlug(nombre)}`}>
+                          <img src={obtenerEscudo(nombre)} alt="" width="25" height="25" loading="lazy" decoding="async" />
+                          <span>{nombre}</span>
+                        </a>
+                      ))}
+                    </div>
+                  </details>
+                </>
+              ) : (
                 <a href={`/equipos/${crearSlug(seccion)}`}><img src={obtenerEscudo(seccion)} alt="" width="20" height="20" style="object-fit:contain;vertical-align:middle;margin-right:5px;" /><span>{seccion}</span></a>
               ))}
             </div>
@@ -645,6 +635,7 @@ const datosEstructurados = {
         </div>
       </div>
     </header>
+    <div class="espacio-cabecera-fija" aria-hidden="true"></div>
 
     <script id="indice-navegacion" type="application/json" set:html={JSON.stringify(indiceNavegacion)} />
 
@@ -820,7 +811,7 @@ const datosEstructurados = {
                       <span class="imagen-no-disponible"><span>Imagen no disponible</span></span>
                       <span class="ampliar">Ver fotografías</span>
                     </div>
-                    {esAuriculares && <div style="padding:12px 8px;text-align:center;color:inherit;"><strong>{camiseta.clubNombre}</strong><div>30 €</div></div>}
+                    {esAuriculares && <div style="padding:12px 8px;text-align:center;color:inherit;"><strong>{camiseta.clubNombre}</strong></div>}
                   </button>
                 ))
               }
@@ -1945,9 +1936,30 @@ const datosEstructurados = {
 
   /* CABECERA */
 
+  .espacio-cabecera-fija {
+    display: block;
+    height: var(--altura-cabecera-fija, 72px);
+  }
+
+  :global(html) {
+    scroll-padding-top: var(--altura-cabecera-fija, 72px);
+  }
+
+  @media (max-width: 800px) {
+    .espacio-cabecera-fija {
+      height: var(--altura-cabecera-fija, 158px);
+    }
+    :global(html) {
+      scroll-padding-top: var(--altura-cabecera-fija, 158px);
+    }
+  }
+
   .cabecera {
-    position: sticky;
-    top: 0;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
     z-index: 1000;
     border-bottom: 1px solid rgba(20, 30, 25, 0.08);
     background: rgba(255, 255, 255, 0.9);
@@ -5721,10 +5733,10 @@ const datosEstructurados = {
      CORRECCIÓN: CABECERA SIN TAPAR CONTENIDO AL HACER SCROLL EN PC
      ============================================================== */
 
+
+
   @media (min-width: 701px) {
     .cabecera {
-      position: relative !important;
-      top: auto !important;
       z-index: 1200 !important;
     }
 
@@ -5738,9 +5750,7 @@ const datosEstructurados = {
       scroll-margin-top: 0 !important;
     }
 
-    :global(html) {
-      scroll-padding-top: 0 !important;
-    }
+
   }
 
 
@@ -5755,8 +5765,6 @@ const datosEstructurados = {
     .cabecera:hover,
     .cabecera:focus-within,
     .cabecera:active {
-      position: relative !important;
-      top: auto !important;
       z-index: 1200 !important;
 
       border: 0 !important;
@@ -7583,8 +7591,8 @@ const datosEstructurados = {
             <option value="retro-especial">Retro/Especial</option>
             <option value="nino">Conjunto Niño</option>
             <option value="pantalones">Pantalones</option>
-            <option value="f1">F1 · 20 €</option>
-            <option value="auriculares">Auriculares · 30 €</option>
+            <option value="f1">F1 · {PRECIOS_BASE.f1} €</option>
+            <option value="auriculares">Auriculares · {PRECIOS_BASE.auriculares} €</option>
             <option value="chandal-pecho">Chándal - Cremallera Pecho</option>
             <option value="chandal-entera">Chándal - Cremallera Entera</option>
           </select>
@@ -7653,7 +7661,7 @@ const datosEstructurados = {
           </div>
         </div>
 
-        <div class="ej-order-pricebox"><span>Total de este artículo</span><b id="ej-line-price">9,50 €</b></div>
+        <div class="ej-order-pricebox"><span>Total de este artículo</span><b id="ej-line-price">{PRECIOS_BASE.adulto} €</b></div>
         <button id="ej-add-cart" class="ej-order-primary" type="button">Añadir al presupuesto</button>
       </section>
 
@@ -8495,6 +8503,7 @@ const datosEstructurados = {
 
 <script>
 import { jsPDF } from "jspdf";
+import { PRECIOS_BASE } from "../../data/precios";
 
 (() => {
   const STORE = "eliteJerseysPresupuestoV1";
@@ -8741,12 +8750,9 @@ import { jsPDF } from "jspdf";
   }
 
   function unitPrice(){
-    if(productType.value==="nba") return 25;
-    if(productType.value==="auriculares") return 30;
-    if(productType.value==="f1") return 20;
-    if(productType.value==="pantalones") return 12;
-    if(isSpainTracksuit()) return productType.value==="chandal-entera"?33:28;
-    let p=["nino","jugador","retro-especial"].includes(productType.value)?13:10;
+    if(["nba","auriculares","f1","pantalones"].includes(productType.value)) return PRECIOS_BASE[productType.value];
+    if(isSpainTracksuit()) return PRECIOS_BASE[productType.value==="chandal-entera"?"chandal-entera":"chandal-pecho"];
+    let p=PRECIOS_BASE[productType.value] ?? PRECIOS_BASE.adulto;
     if(allowsExtras() && CAN_CUSTOMIZE && personalize.checked)p+=3;
     if(allowsExtras() && CAN_PATCHES && patches.checked)p+=isSpainSelectedShirt() ? (Number(spainChampion.checked)+2*Number(spainGold.checked)) : (patchType?.value === "MUNDIAL_DORADO_2026" ? 2 : 1);
     return p;
@@ -8816,7 +8822,7 @@ import { jsPDF } from "jspdf";
     $("#ej-order-img").src=budgetImage(current);
     $("#ej-order-img").classList.toggle("ej-nba-budget-thumb",isNbaItem(current));
     $("#ej-order-name").textContent=current.name;
-    $("#ej-order-detail").textContent=isNbaItem(current) ? "Camiseta NBA - 25 EUR/unidad" : CURRENT_TEAM_SLUG === "auriculares" ? "Auriculares" : isSpainTracksuit()?"Chándal":current.detail.slice(0,120);
+    $("#ej-order-detail").textContent=isNbaItem(current) ? `Camiseta NBA - ${PRECIOS_BASE.nba} EUR/unidad` : CURRENT_TEAM_SLUG === "auriculares" ? "Auriculares" : isSpainTracksuit()?"Chándal":current.detail.slice(0,120);
     const detectedType = isNbaItem(current) ? "nba" : (btn.dataset.producto || "adulto");
     productType.value = detectedType === "chandal" ? "chandal-pecho" : detectedType;
     document.querySelector("[data-personalizacion-control]")?.classList.toggle("ej-order-hidden",!allowsExtras() || !CAN_CUSTOMIZE);
@@ -8903,7 +8909,7 @@ import { jsPDF } from "jspdf";
         </div>`:""}
         ${isNBA?`<div class="ej-v29-row">
           <span>Precio unitario</span>
-          <strong>${money(25)}</strong>
+          <strong>${money(PRECIOS_BASE.nba)}</strong>
         </div>`:""}
         <div class="ej-v29-row ej-v29-price">
           <span>Importe del artículo</span>
@@ -9039,14 +9045,18 @@ import { jsPDF } from "jspdf";
       patches:false,
       spainPatches:null,
       patchType:"",
-      total:25*q
+      total:PRECIOS_BASE.nba*q
     };
     const child=x.product==="Conjunto niño";
-    if(x.product==="Auriculares") return {...x,qty:q,size:"No aplica",personalize:false,patches:false,spainPatches:null,patchType:"",total:30*q};
-    if(x.product==="F1") return {...x,qty:q,personalize:false,patches:false,spainPatches:null,patchType:"",total:20*q};
-    if(x.product==="Pantalones") return {...x,qty:q,personalize:false,patches:false,spainPatches:null,patchType:"",total:12*q};
-    if(/^Chándal/.test(x.product)) return {...x,qty:q,personalize:false,patches:false,spainPatches:null,patchType:"",total:(/Entera/.test(x.product)?33:28)*q};
-    let unit=child||(/Versión (Jugador|Retro|Especial)/.test(x.product)||x.product==="Retro/Especial")||/· Jugador/.test(x.product)?13:10;
+    if(x.product==="Auriculares") return {...x,qty:q,size:"No aplica",personalize:false,patches:false,spainPatches:null,patchType:"",total:PRECIOS_BASE.auriculares*q};
+    if(x.product==="F1") return {...x,qty:q,personalize:false,patches:false,spainPatches:null,patchType:"",total:PRECIOS_BASE.f1*q};
+    if(x.product==="Pantalones") return {...x,qty:q,personalize:false,patches:false,spainPatches:null,patchType:"",total:PRECIOS_BASE.pantalones*q};
+    if(/^Chándal/.test(x.product)) return {...x,qty:q,personalize:false,patches:false,spainPatches:null,patchType:"",total:PRECIOS_BASE[/Entera/.test(x.product)?"chandal-entera":"chandal-pecho"]*q};
+    const tipoBase=child?"nino":
+      (x.product==="Retro/Especial"||/Versión (Retro|Especial)/.test(x.product))?"retro-especial":
+      /Versión Jugador|· Jugador/.test(x.product)?"jugador":
+      /Versión Mujer/.test(x.product)?"mujer":"adulto";
+    let unit=PRECIOS_BASE[tipoBase];
     const extrasAllowed=/Versión (Aficionado|Jugador|Mujer)/.test(x.product)||child;
     if(extrasAllowed && x.personalize) unit+=3;
     if(extrasAllowed && x.patches) unit+=Array.isArray(x.spainPatches) && x.spainPatches.length ? x.spainPatches.reduce((a,k)=>a+(k==="MUNDIAL_DORADO_2026"?2:1),0) : (x.patchType ? (x.patchType === "MUNDIAL_DORADO_2026" ? 2 : 1) : 0);
@@ -9225,7 +9235,7 @@ import { jsPDF } from "jspdf";
         "Camiseta NBA",
         `Talla: ${x.size}`,
         `Cantidad: ${x.qty}`,
-        "Precio ud.: 25 EUR"
+        `Precio ud.: ${PRECIOS_BASE.nba} EUR`
       ]:x.product==="Auriculares"?[x.product, `Cantidad: ${x.qty}`]:(isTracksuit || x.product==="Pantalones" || x.product==="F1") ? [
         ...(x.temporada ? [String(x.temporada)] : []),
         x.product, `Talla: ${x.size}`, `Cantidad: ${x.qty}`
@@ -9391,8 +9401,8 @@ import { jsPDF } from "jspdf";
   applicantMobile?.addEventListener("input",()=>{if(applicantDesktop)applicantDesktop.value=applicantMobile.value;});
   $("#ej-send-order").onclick=()=>generateBudget(false);
   $("#ej-final-pdf")?.addEventListener("click",()=>generateBudget(true));
-  cart=cart.map(x=>isNbaItem(x)?recalcItem(x):x);
-  fillSizes();renderCart();addButtons();
+  cart=cart.map(recalcItem);
+  fillSizes();save();addButtons();
   new MutationObserver(addButtons).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
@@ -10918,3 +10928,199 @@ import { jsPDF } from "jspdf";
     }
   }
 </style>
+
+<style is:global>
+  /* Navegacion adaptable NBA: movil y escritorio */
+  @media (max-width: 800px) {
+
+    html body header.cabecera .cabecera-interior {
+      position: relative;
+    }
+
+    html body header.cabecera #navegacion-principal.menu-movil-abierto {
+      position: absolute !important;
+      top: 100% !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+      max-height: max(0px, calc(100dvh - var(--altura-cabecera-fija, 158px) - 12px)) !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      z-index: 1100;
+    }
+
+    .cabecera #navegacion-principal.menu-movil-abierto > * {
+      flex-shrink: 0;
+    }
+
+    .cabecera .nav-menu.nav-otros-deportes {
+      width: 100%;
+      max-height: min(55dvh, 440px);
+      overflow-y: auto;
+    }
+
+    .cabecera .nav-nba-desplegable {
+      position: static;
+      display: block;
+    }
+
+    .cabecera .nav-nba-desplegable > summary {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 44px;
+      padding: 9px;
+      border-radius: 8px;
+      background: #edf4ef;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .cabecera .nav-nba-desplegable > summary > span:nth-child(2) {
+      flex: 1;
+      text-align: left;
+    }
+
+    .cabecera .nav-nba-desplegable .nav-subflecha {
+      transform: rotate(90deg);
+      margin-left: auto;
+    }
+
+    .cabecera .nav-nba-desplegable[open] .nav-subflecha {
+      transform: rotate(-90deg);
+    }
+
+    .cabecera .nav-nba-desplegable > .nav-submenu {
+      position: static;
+      display: none;
+      width: auto;
+      max-height: min(260px, 45dvh);
+      margin: 2px 0 8px 12px;
+      padding: 3px 0 3px 10px;
+      overflow-x: hidden;
+      overflow-y: auto;
+      border: 0;
+      border-left: 2px solid #cce4d3;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .cabecera .nav-nba-desplegable[open] > .nav-submenu {
+      display: grid;
+    }
+  }
+
+  @media (min-width: 801px) {
+
+    html body header.cabecera .nav-menu.nav-otros-deportes {
+      overflow: visible !important;
+      overflow-x: visible !important;
+      overflow-y: visible !important;
+      max-height: none !important;
+      height: auto !important;
+    }
+
+    .cabecera .nav-nba-desplegable {
+      position: relative;
+    }
+
+    .cabecera .nav-nba-desplegable > summary {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 44px;
+      padding: 9px;
+      border-radius: 9px;
+      background: #eaf3ed;
+      color: #24382a;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .cabecera .nav-nba-desplegable > summary:hover,
+    .cabecera .nav-nba-desplegable[open] > summary {
+      background: #dceee2;
+    }
+
+    .cabecera .nav-nba-desplegable .nav-subflecha {
+      margin-left: auto;
+      transform: none !important;
+    }
+
+    .cabecera .nav-nba-desplegable > .nav-submenu {
+      position: absolute;
+      top: 0;
+      left: calc(100% + 12px);
+      width: 270px;
+      max-height: min(70vh, 560px);
+      overflow-x: hidden;
+      overflow-y: auto;
+      margin: 0;
+      padding: 9px;
+      border: 1px solid #dde8e0;
+      border-radius: 13px;
+      background: white;
+      box-shadow: 0 14px 40px #102c1b24;
+      z-index: 2000;
+      gap: 2px;
+    }
+
+    .cabecera .nav-nba-desplegable:not([open]) > .nav-submenu {
+      display: none;
+    }
+
+    .cabecera .nav-nba-desplegable[open] > .nav-submenu {
+      display: grid;
+    }
+
+    .cabecera .nav-nba-desplegable .nav-submenu a {
+      min-height: 37px;
+      padding: 5px 8px;
+      white-space: normal;
+    }
+
+    .cabecera .nav-nba-desplegable.nav-nba-izquierda > .nav-submenu {
+      left: auto;
+      right: calc(100% + 12px);
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLDetailsElement>(".nav-nba-desplegable").forEach(menu => {
+    const ajustar = () => {
+      if (!menu.open || !window.matchMedia("(min-width: 801px)").matches) return;
+      const panel = menu.querySelector<HTMLElement>(".nav-submenu");
+      if (!panel) return;
+      menu.classList.remove("nav-nba-izquierda");
+      if (panel.getBoundingClientRect().right > window.innerWidth - 8) {
+        menu.classList.add("nav-nba-izquierda");
+      }
+    };
+    menu.addEventListener("toggle", ajustar);
+    window.addEventListener("resize", ajustar);
+  });
+</script>
+
+
+
+
+
+<script>
+  const cabeceraFija = document.querySelector<HTMLElement>("header.cabecera");
+
+  if (cabeceraFija) {
+    const actualizarAltura = () => {
+      document.documentElement.style.setProperty(
+        "--altura-cabecera-fija",
+        `${Math.ceil(cabeceraFija.getBoundingClientRect().height)}px`
+      );
+    };
+
+    actualizarAltura();
+    new ResizeObserver(actualizarAltura).observe(cabeceraFija);
+  }
+</script>
