@@ -8,7 +8,7 @@ export const PRECIOS_BASE: Record<string, number> = {
   nino: 15,
   nba: 25,
   auriculares: 25,
-  f1: 21,
+  f1: 22,
   pantalones: 12,
   "chandal-pecho": 28,
   "chandal-entera": 33,

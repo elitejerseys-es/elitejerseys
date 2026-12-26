@@ -126,6 +126,16 @@ const carpetaEquipo = path.join(
 const camisetas: Camiseta[] = [];
 const extensionesImagen = /\.webp$/i;
 const esF1 = categoriaActual?.slug === "otros" && equipoSlug === "f1";
+// ELITE_F1_ESCUDERIAS_V1
+const archivoEscuderiasF1 = path.join(process.cwd(), "src", "data", "escuderias-f1.json");
+const datosEscuderiasF1 = esF1 && fs.existsSync(archivoEscuderiasF1)
+  ? JSON.parse(fs.readFileSync(archivoEscuderiasF1, "utf8")) as Record<string, { escuderia?: string }>
+  : {};
+const nombresEscuderiasF1 = new Set<string>(["Alfa Romeo", "AlphaTauri", "Alpine", "Aston Martin", "Audi", "Benetton", "Brawn GP", "Cadillac", "Ferrari", "Force India", "Haas", "Honda", "Jordan", "Lotus", "McLaren", "Mercedes", "Racing Bulls", "Racing Point", "Red Bull", "Renault", "Sauber", "Toro Rosso", "Toyota", "Williams", "Otras", "Sin clasificar"]);
+const escuderiaF1 = (id: string) => {
+  const nombre = datosEscuderiasF1[id.replace(/--/g, "/")]?.escuderia;
+  return nombre && nombresEscuderiasF1.has(nombre) ? nombre : "Sin clasificar";
+};
 const esAuriculares = categoriaActual?.slug === "electronica" && equipoSlug === "auriculares";
 const carpetaProductos = esF1
   ? path.join(process.cwd(), "public", "camisetas", "otros", "f1")
@@ -186,6 +196,10 @@ if (fs.existsSync(carpetaProductos)) {
     }
   }
 }
+
+const escuderiasF1 = esF1 ? [...new Set(camisetas.map(c => escuderiaF1(c.id)))].sort((a, b) =>
+  a === b ? 0 : a === "Sin clasificar" ? 1 : b === "Sin clasificar" ? -1 : a.localeCompare(b, "es")
+) : [];
 
 // Orden de dorsales exclusivamente para los equipos NBA.
 if (esEquipoNBA) {
@@ -779,6 +793,15 @@ const datosEstructurados = {
               <button type="button" class="filtro-rapido" data-filtro-tipo="chandal" aria-pressed="false">Chándal</button>
             </div>
 
+            {esF1 && (
+              <div class="filtros-rapidos filtros-producto filtros-escuderias" role="group" aria-label="Filtrar por escudería">
+                <button type="button" class="filtro-rapido activo" data-filtro-tipo="todos" aria-pressed="true">Todas</button>
+                {escuderiasF1.map(nombre => (
+                  <button type="button" class="filtro-rapido" data-filtro-tipo={nombre} aria-pressed="false">{nombre}</button>
+                ))}
+              </div>
+            )}
+
             <section class:list={["galeria", { "galeria-nba": esEquipoNBA }]} aria-label={`Camisetas de ${equipo}`}>
               {
                 camisetas.map((camiseta, indice) => (
@@ -792,6 +815,7 @@ const datosEstructurados = {
                     data-full-src={camiseta.fullSrc}
                     data-imagenes={JSON.stringify(camiseta.imagenes)}
                      data-producto={camiseta.tipo}
+                     data-escuderia={esF1 ? escuderiaF1(camiseta.id) : undefined}
                      data-club-slug={camiseta.clubSlug}
                      data-club-name={camiseta.clubNombre}
                     data-titulo={esAuriculares ? camiseta.clubNombre : `${camiseta.clubNombre} · ${camiseta.id}`}
@@ -1339,8 +1363,10 @@ const datosEstructurados = {
       });
 
 
+      const filtroEscuderia = Boolean(document.querySelector(".filtros-escuderias"));
+      const parametroFiltro = filtroEscuderia ? "escuderia" : "tipo";
       const filtrosRapidos =
-        $$<HTMLButtonElement>(".filtro-rapido");
+        $$<HTMLButtonElement>(filtroEscuderia ? ".filtros-escuderias .filtro-rapido" : ".filtro-rapido");
 
       const tarjetas = $$<HTMLButtonElement>(".foto");
       
@@ -1350,12 +1376,12 @@ const datosEstructurados = {
       let limiteRenderizado = TAMANO_LOTE;
       let totalCoincidenciasFiltro = tarjetas.length;
 
-      let tipoActivo = "todos";
+      let tipoActivo = filtroEscuderia ? (new URL(location.href).searchParams.get("escuderia") || "todos") : "todos";
 
       const sincronizarUrl = () => {
         const url = new URL(location.href);
-        if (tipoActivo === "todos") url.searchParams.delete("tipo");
-        else url.searchParams.set("tipo", tipoActivo);
+        if (tipoActivo === "todos") url.searchParams.delete(parametroFiltro);
+        else url.searchParams.set(parametroFiltro, tipoActivo);
         history.replaceState(null, "", url);
       };
 
@@ -1374,7 +1400,7 @@ const datosEstructurados = {
         totalCoincidenciasFiltro = 0;
         limiteRenderizado = TAMANO_LOTE;
         tarjetas.forEach((tarjeta) => {
-          const coincide = tipoActivo === "todos" || (tipoActivo === "chandal" ? tarjeta.dataset.producto?.startsWith("chandal") : tarjeta.dataset.producto === tipoActivo);
+          const coincide = tipoActivo === "todos" || (filtroEscuderia ? tarjeta.dataset.escuderia === tipoActivo : (tipoActivo === "chandal" ? tarjeta.dataset.producto?.startsWith("chandal") : tarjeta.dataset.producto === tipoActivo));
           tarjeta.hidden = !coincide;
           tarjeta.dataset.coincideFiltro = String(coincide);
           if (coincide) totalCoincidenciasFiltro++;

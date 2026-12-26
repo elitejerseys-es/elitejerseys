@@ -1,0 +1,422 @@
+{
+  "otros/f1/otros-001": {
+    "escuderia": "Renault",
+    "origen": "manual"
+  },
+  "otros/f1/otros-002": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-003": {
+    "escuderia": "Mercedes",
+    "origen": "auto"
+  },
+  "otros/f1/otros-004": {
+    "escuderia": "Red Bull",
+    "origen": "auto"
+  },
+  "otros/f1/otros-005": {
+    "escuderia": "Audi",
+    "origen": "auto"
+  },
+  "otros/f1/otros-006": {
+    "escuderia": "Audi",
+    "origen": "auto"
+  },
+  "otros/f1/otros-007": {
+    "escuderia": "Mercedes",
+    "origen": "auto"
+  },
+  "otros/f1/otros-008": {
+    "escuderia": "Mercedes",
+    "origen": "auto"
+  },
+  "otros/f1/otros-009": {
+    "escuderia": "Red Bull",
+    "origen": "auto"
+  },
+  "otros/f1/otros-010": {
+    "escuderia": "Red Bull",
+    "origen": "auto"
+  },
+  "otros/f1/otros-012": {
+    "escuderia": "McLaren",
+    "origen": "auto"
+  },
+  "otros/f1/otros-013": {
+    "escuderia": "McLaren",
+    "origen": "auto"
+  },
+  "otros/f1/otros-014": {
+    "escuderia": "McLaren",
+    "origen": "auto"
+  },
+  "otros/f1/otros-016": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-017": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-018": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-019": {
+    "escuderia": "Mercedes",
+    "origen": "auto"
+  },
+  "otros/f1/otros-020": {
+    "escuderia": "Williams",
+    "origen": "auto"
+  },
+  "otros/f1/otros-021": {
+    "escuderia": "Cadillac",
+    "origen": "auto"
+  },
+  "otros/f1/otros-022": {
+    "escuderia": "Williams",
+    "origen": "auto"
+  },
+  "otros/f1/otros-023": {
+    "escuderia": "Cadillac",
+    "origen": "auto"
+  },
+  "otros/f1/otros-024": {
+    "escuderia": "McLaren",
+    "origen": "auto"
+  },
+  "otros/f1/otros-025": {
+    "escuderia": "Red Bull",
+    "origen": "auto"
+  },
+  "otros/f1/otros-026": {
+    "escuderia": "Red Bull",
+    "origen": "auto"
+  },
+  "otros/f1/otros-027": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-028": {
+    "escuderia": "Mercedes",
+    "origen": "auto"
+  },
+  "otros/f1/otros-029": {
+    "escuderia": "Mercedes",
+    "origen": "auto"
+  },
+  "otros/f1/otros-030": {
+    "escuderia": "Mercedes",
+    "origen": "auto"
+  },
+  "otros/f1/otros-031": {
+    "escuderia": "Audi",
+    "origen": "auto"
+  },
+  "otros/f1/otros-032": {
+    "escuderia": "Audi",
+    "origen": "auto"
+  },
+  "otros/f1/otros-033": {
+    "escuderia": "Mercedes",
+    "origen": "auto"
+  },
+  "otros/f1/otros-034": {
+    "escuderia": "Mercedes",
+    "origen": "auto"
+  },
+  "otros/f1/otros-035": {
+    "escuderia": "Mercedes",
+    "origen": "auto"
+  },
+  "otros/f1/otros-036": {
+    "escuderia": "Mercedes",
+    "origen": "auto"
+  },
+  "otros/f1/otros-037": {
+    "escuderia": "Mercedes",
+    "origen": "auto"
+  },
+  "otros/f1/otros-038": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-039": {
+    "escuderia": "Mercedes",
+    "origen": "auto"
+  },
+  "otros/f1/otros-040": {
+    "escuderia": "Mercedes",
+    "origen": "auto"
+  },
+  "otros/f1/otros-041": {
+    "escuderia": "Mercedes",
+    "origen": "auto"
+  },
+  "otros/f1/otros-042": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-043": {
+    "escuderia": "Aston Martin",
+    "origen": "auto"
+  },
+  "otros/f1/otros-044": {
+    "escuderia": "Aston Martin",
+    "origen": "auto"
+  },
+  "otros/f1/otros-047": {
+    "escuderia": "Mercedes",
+    "origen": "auto"
+  },
+  "otros/f1/otros-048": {
+    "escuderia": "Mercedes",
+    "origen": "auto"
+  },
+  "otros/f1/otros-055": {
+    "escuderia": "Mercedes",
+    "origen": "auto"
+  },
+  "otros/f1/otros-058": {
+    "escuderia": "Mercedes",
+    "origen": "auto"
+  },
+  "otros/f1/otros-059": {
+    "escuderia": "McLaren",
+    "origen": "auto"
+  },
+  "otros/f1/otros-060": {
+    "escuderia": "McLaren",
+    "origen": "auto"
+  },
+  "otros/f1/otros-061": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-062": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-063": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-064": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-065": {
+    "escuderia": "Red Bull",
+    "origen": "auto"
+  },
+  "otros/f1/otros-066": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-067": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-068": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-069": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-070": {
+    "escuderia": "Red Bull",
+    "origen": "auto"
+  },
+  "otros/f1/otros-071": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-072": {
+    "escuderia": "Mercedes",
+    "origen": "auto"
+  },
+  "otros/f1/otros-073": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-074": {
+    "escuderia": "Red Bull",
+    "origen": "auto"
+  },
+  "otros/f1/otros-075": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-076": {
+    "escuderia": "Red Bull",
+    "origen": "auto"
+  },
+  "otros/f1/otros-077": {
+    "escuderia": "Red Bull",
+    "origen": "auto"
+  },
+  "otros/f1/otros-078": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-079": {
+    "escuderia": "Mercedes",
+    "origen": "auto"
+  },
+  "otros/f1/otros-080": {
+    "escuderia": "Mercedes",
+    "origen": "auto"
+  },
+  "otros/f1/otros-081": {
+    "escuderia": "Red Bull",
+    "origen": "auto"
+  },
+  "otros/f1/otros-082": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-083": {
+    "escuderia": "Aston Martin",
+    "origen": "auto"
+  },
+  "otros/f1/otros-084": {
+    "escuderia": "Aston Martin",
+    "origen": "auto"
+  },
+  "otros/f1/otros-085": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-086": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-087": {
+    "escuderia": "McLaren",
+    "origen": "auto"
+  },
+  "otros/f1/otros-088": {
+    "escuderia": "McLaren",
+    "origen": "auto"
+  },
+  "otros/f1/otros-089": {
+    "escuderia": "McLaren",
+    "origen": "auto"
+  },
+  "otros/f1/otros-090": {
+    "escuderia": "McLaren",
+    "origen": "auto"
+  },
+  "otros/f1/otros-091": {
+    "escuderia": "McLaren",
+    "origen": "auto"
+  },
+  "otros/f1/otros-092": {
+    "escuderia": "McLaren",
+    "origen": "auto"
+  },
+  "otros/f1/otros-093": {
+    "escuderia": "McLaren",
+    "origen": "auto"
+  },
+  "otros/f1/otros-094": {
+    "escuderia": "McLaren",
+    "origen": "auto"
+  },
+  "otros/f1/otros-096": {
+    "escuderia": "Red Bull",
+    "origen": "auto"
+  },
+  "otros/f1/otros-097": {
+    "escuderia": "Red Bull",
+    "origen": "auto"
+  },
+  "otros/f1/otros-098": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-099": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-100": {
+    "escuderia": "Red Bull",
+    "origen": "auto"
+  },
+  "otros/f1/otros-101": {
+    "escuderia": "Red Bull",
+    "origen": "auto"
+  },
+  "otros/f1/otros-102": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-103": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-104": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-105": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-106": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-107": {
+    "escuderia": "AlphaTauri",
+    "origen": "manual"
+  },
+  "otros/f1/otros-108": {
+    "escuderia": "Red Bull",
+    "origen": "manual"
+  },
+  "otros/f1/otros-109": {
+    "escuderia": "Mercedes",
+    "origen": "manual"
+  },
+  "otros/f1/otros-110": {
+    "escuderia": "Red Bull",
+    "origen": "manual"
+  },
+  "otros/f1/otros-111": {
+    "escuderia": "Aston Martin",
+    "origen": "auto"
+  },
+  "otros/f1/otros-112": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-113": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-114": {
+    "escuderia": "Ferrari",
+    "origen": "auto"
+  },
+  "otros/f1/otros-115": {
+    "escuderia": "Aston Martin",
+    "origen": "auto"
+  },
+  "otros/f1/otros-116": {
+    "escuderia": "Red Bull",
+    "origen": "auto"
+  },
+  "otros/f1/otros-117": {
+    "escuderia": "Red Bull",
+    "origen": "auto"
+  },
+  "otros/f1/otros-118": {
+    "escuderia": "McLaren",
+    "origen": "auto"
+  }
+}
