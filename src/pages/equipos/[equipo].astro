@@ -8503,7 +8503,7 @@ const datosEstructurados = {
 
 <script>
 import { jsPDF } from "jspdf";
-import { PRECIOS_BASE } from "../../data/precios";
+import { PRECIOS_BASE, precioProducto } from "../../data/precios";
 
 (() => {
   const STORE = "eliteJerseysPresupuestoV1";
@@ -8750,9 +8750,9 @@ import { PRECIOS_BASE } from "../../data/precios";
   }
 
   function unitPrice(){
-    if(["nba","auriculares","f1","pantalones"].includes(productType.value)) return PRECIOS_BASE[productType.value];
-    if(isSpainTracksuit()) return PRECIOS_BASE[productType.value==="chandal-entera"?"chandal-entera":"chandal-pecho"];
-    let p=PRECIOS_BASE[productType.value] ?? PRECIOS_BASE.adulto;
+    if(["nba","auriculares","f1","pantalones"].includes(productType.value)) return precioProducto(current?.image, productType.value);
+    if(isSpainTracksuit()) return precioProducto(current?.image, productType.value==="chandal-entera"?"chandal-entera":"chandal-pecho");
+    let p=precioProducto(current?.image, productType.value);
     if(allowsExtras() && CAN_CUSTOMIZE && personalize.checked)p+=3;
     if(allowsExtras() && CAN_PATCHES && patches.checked)p+=isSpainSelectedShirt() ? (Number(spainChampion.checked)+2*Number(spainGold.checked)) : (patchType?.value === "MUNDIAL_DORADO_2026" ? 2 : 1);
     return p;
@@ -8822,7 +8822,7 @@ import { PRECIOS_BASE } from "../../data/precios";
     $("#ej-order-img").src=budgetImage(current);
     $("#ej-order-img").classList.toggle("ej-nba-budget-thumb",isNbaItem(current));
     $("#ej-order-name").textContent=current.name;
-    $("#ej-order-detail").textContent=isNbaItem(current) ? `Camiseta NBA - ${PRECIOS_BASE.nba} EUR/unidad` : CURRENT_TEAM_SLUG === "auriculares" ? "Auriculares" : isSpainTracksuit()?"Chándal":current.detail.slice(0,120);
+    $("#ej-order-detail").textContent=isNbaItem(current) ? `Camiseta NBA - ${precioProducto(current?.image, "nba")} EUR/unidad` : CURRENT_TEAM_SLUG === "auriculares" ? "Auriculares" : isSpainTracksuit()?"Chándal":current.detail.slice(0,120);
     const detectedType = isNbaItem(current) ? "nba" : (btn.dataset.producto || "adulto");
     productType.value = detectedType === "chandal" ? "chandal-pecho" : detectedType;
     document.querySelector("[data-personalizacion-control]")?.classList.toggle("ej-order-hidden",!allowsExtras() || !CAN_CUSTOMIZE);
@@ -8909,7 +8909,7 @@ import { PRECIOS_BASE } from "../../data/precios";
         </div>`:""}
         ${isNBA?`<div class="ej-v29-row">
           <span>Precio unitario</span>
-          <strong>${money(PRECIOS_BASE.nba)}</strong>
+          <strong>${money(precioProducto(x.image, "nba"))}</strong>
         </div>`:""}
         <div class="ej-v29-row ej-v29-price">
           <span>Importe del artículo</span>
@@ -9045,18 +9045,18 @@ import { PRECIOS_BASE } from "../../data/precios";
       patches:false,
       spainPatches:null,
       patchType:"",
-      total:PRECIOS_BASE.nba*q
+      total:precioProducto(x.image, "nba")*q
     };
     const child=x.product==="Conjunto niño";
-    if(x.product==="Auriculares") return {...x,qty:q,size:"No aplica",personalize:false,patches:false,spainPatches:null,patchType:"",total:PRECIOS_BASE.auriculares*q};
-    if(x.product==="F1") return {...x,qty:q,personalize:false,patches:false,spainPatches:null,patchType:"",total:PRECIOS_BASE.f1*q};
-    if(x.product==="Pantalones") return {...x,qty:q,personalize:false,patches:false,spainPatches:null,patchType:"",total:PRECIOS_BASE.pantalones*q};
-    if(/^Chándal/.test(x.product)) return {...x,qty:q,personalize:false,patches:false,spainPatches:null,patchType:"",total:PRECIOS_BASE[/Entera/.test(x.product)?"chandal-entera":"chandal-pecho"]*q};
+    if(x.product==="Auriculares") return {...x,qty:q,size:"No aplica",personalize:false,patches:false,spainPatches:null,patchType:"",total:precioProducto(x.image, "auriculares")*q};
+    if(x.product==="F1") return {...x,qty:q,personalize:false,patches:false,spainPatches:null,patchType:"",total:precioProducto(x.image, "f1")*q};
+    if(x.product==="Pantalones") return {...x,qty:q,personalize:false,patches:false,spainPatches:null,patchType:"",total:precioProducto(x.image, "pantalones")*q};
+    if(/^Chándal/.test(x.product)) return {...x,qty:q,personalize:false,patches:false,spainPatches:null,patchType:"",total:precioProducto(x.image, /Entera/.test(x.product)?"chandal-entera":"chandal-pecho")*q};
     const tipoBase=child?"nino":
       (x.product==="Retro/Especial"||/Versión (Retro|Especial)/.test(x.product))?"retro-especial":
       /Versión Jugador|· Jugador/.test(x.product)?"jugador":
       /Versión Mujer/.test(x.product)?"mujer":"adulto";
-    let unit=PRECIOS_BASE[tipoBase];
+    let unit=precioProducto(x.image, tipoBase);
     const extrasAllowed=/Versión (Aficionado|Jugador|Mujer)/.test(x.product)||child;
     if(extrasAllowed && x.personalize) unit+=3;
     if(extrasAllowed && x.patches) unit+=Array.isArray(x.spainPatches) && x.spainPatches.length ? x.spainPatches.reduce((a,k)=>a+(k==="MUNDIAL_DORADO_2026"?2:1),0) : (x.patchType ? (x.patchType === "MUNDIAL_DORADO_2026" ? 2 : 1) : 0);
@@ -9235,7 +9235,7 @@ import { PRECIOS_BASE } from "../../data/precios";
         "Camiseta NBA",
         `Talla: ${x.size}`,
         `Cantidad: ${x.qty}`,
-        `Precio ud.: ${PRECIOS_BASE.nba} EUR`
+        `Precio ud.: ${precioProducto(x.image, "nba")} EUR`
       ]:x.product==="Auriculares"?[x.product, `Cantidad: ${x.qty}`]:(isTracksuit || x.product==="Pantalones" || x.product==="F1") ? [
         ...(x.temporada ? [String(x.temporada)] : []),
         x.product, `Talla: ${x.size}`, `Cantidad: ${x.qty}`
